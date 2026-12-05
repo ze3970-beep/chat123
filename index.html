@@ -7,7 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="聊天">
-<meta name="theme-color" content="#f7f7f7">
+<meta name="theme-color" content="#ffffff">
 <title>聊天</title>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -19,7 +19,7 @@
    LAYOUT: 全屏、安全区内边距，设置为 iOS 分组列表，编辑藏在子页面 */
 :root{--ff:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Helvetica Neue",sans-serif;--ac:#2a9d78;--me:#dcf3e7;--bg:#eef0f3;--bar:#f7f7f7;--ink:#111;--sub:#8a8f98;--line:#e3e5e8;--g:#f2f2f7}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;overflow:hidden;background:var(--bar);color:var(--ink);font:16px/1.35 -apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",sans-serif;-webkit-text-size-adjust:100%}
+html,body{margin:0;height:100%;overflow:hidden;background:#fff;overscroll-behavior:none;color:var(--ink);font:16px/1.35 -apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",sans-serif;-webkit-text-size-adjust:100%}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .scr{position:fixed;top:0;left:0;right:0;height:100%;display:flex;flex-direction:column;background:#fff;transition:transform .3s ease;-webkit-user-select:none;user-select:none}
 .hide-r{transform:translateX(100%)}
@@ -97,9 +97,6 @@ input,textarea,select{-webkit-user-select:text;user-select:text}
 <style>
 #chat{background:var(--bg) center/cover no-repeat;z-index:10;overflow:hidden}
 .gl{background:rgba(255,255,255,.6);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);border:.5px solid rgba(255,255,255,.75);box-shadow:0 4px 18px rgba(0,0,0,.10),0 0 0 .5px rgba(0,0,0,.04),inset 0 1px 0 rgba(255,255,255,.85)}
-.fade{position:absolute;left:0;right:0;z-index:2;pointer-events:none;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
-.fade.t{top:0;height:calc(78px + env(safe-area-inset-top));-webkit-mask-image:linear-gradient(#000 45%,transparent);mask-image:linear-gradient(#000 45%,transparent)}
-.fade.b{bottom:0;height:calc(70px + env(safe-area-inset-bottom));-webkit-mask-image:linear-gradient(transparent,#000 55%);mask-image:linear-gradient(transparent,#000 55%)}
 .ch{position:absolute;top:0;left:0;right:0;z-index:3;display:flex;align-items:center;gap:8px;padding:calc(6px + env(safe-area-inset-top)) 12px 8px;pointer-events:none}
 .ch>*{pointer-events:auto}
 .back{flex:none;height:44px;min-width:44px;border-radius:22px;display:flex;align-items:center;justify-content:center;padding:0 9px;color:#111;font-size:16px;font-weight:500;cursor:pointer}
@@ -117,7 +114,7 @@ input,textarea,select{-webkit-user-select:text;user-select:text}
 .acts{flex:none;height:44px;border-radius:22px;display:flex;align-items:center;gap:22px;padding:0 15px}
 .acts svg.i{stroke:#111;width:23px;height:23px}
 .msgs{position:absolute;inset:0;z-index:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:calc(64px + env(safe-area-inset-top)) 10px var(--pb,84px);display:flex;flex-direction:column;gap:2px}
-.msgs>:first-child{margin-top:auto!important}
+
 .sys{align-self:center;color:#444;font-size:12.5px;padding:5px 12px;border-radius:12px;margin:8px 0;text-align:center;max-width:85%;background:rgba(255,255,255,.7);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 .b{position:relative;max-width:78%;padding:7px 11px 8px 12px;border-radius:18px;font-size:17px;line-height:22px;white-space:pre-wrap;word-wrap:break-word;box-shadow:0 1px 1px rgba(0,0,0,.08);animation:pop .22s ease-out}
 .b.in{align-self:flex-start;background:#fff}
@@ -200,7 +197,6 @@ input,textarea,select{-webkit-user-select:text;user-select:text}
 </style>
 <div id="chat" class="scr hide-r">
  <div class="msgs" id="msgs"></div>
- <div class="fade t"></div>
  <div class="ch">
   <div class="back gl" id="back"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg><span id="bcount"></span></div>
   <div class="ci" id="cinfo"><div class="cp gl"><div class="av" id="cav"></div><div class="ctx"><div class="cn" id="cname"></div><div class="cs" id="csub"></div></div></div></div>
@@ -210,7 +206,6 @@ input,textarea,select{-webkit-user-select:text;user-select:text}
   </div>
  </div>
  <div class="dock" id="dock">
-  <div class="fade b"></div>
   <div class="ib" id="ib" style="position:relative">
    <div class="ibn">
     <div class="cb gl" id="plusB"><svg class="i" id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></div>
@@ -388,8 +383,15 @@ const MAPSVG='<svg class="map" viewBox="0 0 250 130"><rect width="250" height="1
 function avStyle(c){return c.img?`background-image:url(${c.img});background-color:#ccc`:`background-color:${esc(c.color)}`}
 function avTxt(c){return c.img?'':esc(c.av||(c.name||'?')[0])}
 const meAv=()=>({img:S.myImg,color:S.accent,av:(S.myName||'我')[0],name:S.myName});
+let TOPC=null;
+function avgTop(src){return new Promise(res=>{const im=new Image();im.onload=()=>{try{const c=document.createElement('canvas');c.width=40;c.height=8;c.getContext('2d').drawImage(im,0,0,im.width,Math.max(1,im.height*.08),0,0,40,8);const d=c.getContext('2d').getImageData(0,0,40,8).data;let r=0,g=0,b=0;for(let i=0;i<d.length;i+=4){r+=d[i];g+=d[i+1];b+=d[i+2]}const n=d.length/4;res(`rgb(${r/n|0},${g/n|0},${b/n|0})`)}catch(e){res(null)}};im.onerror=()=>res(null);im.src=src})}
+function setTop(c){document.documentElement.style.backgroundColor=c;document.body.style.backgroundColor=c;const m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content',c)}
+function syncTop(){if(cur>=0){setTop(S.bgImg?(TOPC||S.bg):S.bg);return}
+ if(stack.length){setTop('#f7f7f7');return}
+ setTop(document.querySelector('#p-settings.on')?'#f2f2f7':'#ffffff')}
 function theme(){const r=document.documentElement.style;r.setProperty('--ac',S.accent);r.setProperty('--me',S.me);r.setProperty('--bg',S.bg);
- $('chat').style.backgroundImage=S.bgImg?`url(${S.bgImg})`:'none';$('ltitle').textContent=S.title||'聊天'}
+ $('chat').style.backgroundImage=S.bgImg?`url(${S.bgImg})`:'none';
+ if(S.bgImg)avgTop(S.bgImg).then(c=>{TOPC=c;syncTop()});else TOPC=null;$('ltitle').textContent=S.title||'聊天'}
 function fromMsg(m,key,time){return{from:m.from,kind:m.kind||'text',text:m.text,time,st:m.st||'read',src:MEDIA[m.media]||'',audio:MEDIA[m.audio]||'',dur:+m.dur||0,key}}
 function items(ci){const c=S.chats[ci],R=RT[ci];
  return c.msgs.map((m,i)=>[m,i]).filter(([m])=>m.pre).map(([m,i])=>fromMsg(m,'p'+ci+'_'+i,m.time||LOAD))
@@ -477,9 +479,9 @@ function open(ci){
  cur=ci;RT[ci].read=true;const c=S.chats[ci];
  $('cav').innerHTML=avTxt(c);$('cav').setAttribute('style',avStyle(c));$('cname').textContent=c.name;
  baseSub();typing=null;$('inp').value='';grow();
- renderList();renderMsgs();$('chat').classList.remove('hide-r');RT[ci].run=false;step();
+ renderList();renderMsgs();$('chat').classList.remove('hide-r');syncTop();RT[ci].run=false;step();
 }
-function close(){$('inp').blur();closePanel();if(rec)stopRec(false);stopPlay();clearT();typing=null;if(cur>=0)RT[cur].run=false;cur=-1;$('chat').classList.add('hide-r');renderList()}
+function close(){$('inp').blur();closePanel();if(rec)stopRec(false);stopPlay();clearT();typing=null;if(cur>=0)RT[cur].run=false;cur=-1;$('chat').classList.add('hide-r');renderList();syncTop()}
 function resetChat(){const ci=cur;clearT();stopPlay();RT[ci]=fresh();open(ci);toast('已重置此会话')}
 
 /* 语音播放 */
@@ -581,14 +583,20 @@ cinfo.addEventListener('mousedown',()=>{lp=setTimeout(resetChat,800)});
 const setPB=()=>{const h=$('dock').getBoundingClientRect().height;$('chat').style.setProperty('--pb',(h+8)+'px');const el=$('msgs');el.scrollTop=el.scrollHeight};
 try{new ResizeObserver(setPB).observe($('dock'))}catch(e){}
 const vv=window.visualViewport;
-function fit(){if(!vv)return;const ch=$('chat');ch.style.height=vv.height+'px';ch.style.top=vv.offsetTop+'px';ch.classList.toggle('kb',vv.height<window.innerHeight-120);const el=$('msgs');el.scrollTop=el.scrollHeight}
+let kbOn=false;
+function fit(){const ch=$('chat');
+ if(vv&&kbOn){ch.style.height=vv.height+'px';ch.style.top=vv.offsetTop+'px'}else{ch.style.height='';ch.style.top='';if(window.scrollY)window.scrollTo(0,0)}
+ ch.classList.toggle('kb',kbOn);const el=$('msgs');el.scrollTop=el.scrollHeight}
+const refit=()=>[0,80,200,350,600].forEach(t=>setTimeout(fit,t));
 if(vv){vv.addEventListener('resize',fit);vv.addEventListener('scroll',fit)}
+$('inp').addEventListener('focus',()=>{kbOn=true;refit()});
+$('inp').addEventListener('blur',()=>{kbOn=false;refit()});
 
 /* 标签切换 */
 $('tabs').addEventListener('click',e=>{const t=e.target.closest('[data-tab]');if(!t)return;
  document.querySelectorAll('#tabs [data-tab]').forEach(x=>x.classList.toggle('on',x===t));
  document.querySelectorAll('.tp').forEach(p=>p.classList.toggle('on',p.id==='p-'+t.dataset.tab));
- if(t.dataset.tab==='settings')renderSetRoot();else renderOther()});
+ if(t.dataset.tab==='settings')renderSetRoot();else renderOther();syncTop()});
 
 /* ---------- 设置 ---------- */
 const FAKE={'隐私':{l:['最后上线时间和在线状态','个人头像','关于','动态','已读回执','屏蔽的联系人']},'收藏':{e:'没有收藏的消息'},
@@ -605,8 +613,8 @@ function renderSetRoot(){
  <div class="grp">${row('key','#8e8e93','账号','account')}${row('lock','#1aa7b8','隐私','fake:隐私')}${row('star','#e0a800','收藏','fake:收藏')}</div>
  <div class="grp">${row('chat','#22b07d','聊天','chatset')}${row('bell','#e5484d','通知','fake:通知')}${row('data','#2fb35a','存储与数据','fake:存储与数据')}</div>
  <div class="grp">${row('help','#1b8cf2','帮助','fake:帮助')}${row('heart','#ff5c8a','邀请好友','fake:邀请好友')}</div>`}
-function push(p){stack.push(p);subRender(true);$('sub').classList.remove('hide-r')}
-function pop(){stack.pop();if(stack.length){subRender(true);return}$('sub').classList.add('hide-r');
+function push(p){stack.push(p);subRender(true);$('sub').classList.remove('hide-r');syncTop()}
+function pop(){stack.pop();if(stack.length){subRender(true);return}$('sub').classList.add('hide-r');syncTop();
  if(dirty){dirty=false;stopPlay();clearT();RT=S.chats.map(fresh)}theme();renderList();renderSetRoot();renderOther()}
 const sname=(c,v)=>v==='me'?'我（右侧）':v==='sys'?'系统提示（居中）':v==='them'?c.name+'（左侧）':v;
 const people=c=>c.type==='group'?(c.members||[]).map(x=>x.name):['them'];
