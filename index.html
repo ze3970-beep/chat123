@@ -729,7 +729,8 @@ function renderSetRoot(){
  $('setRoot').innerHTML=`<div class="grp"><div class="pc" data-a="go" data-p="profile"><div class="av" style="${avStyle(m)}">${avTxt(m)}</div><div><b>${esc(S.myName)}</b><small>${esc(S.myAbout)}</small></div><span style="color:#c4c4c7;font-size:24px">›</span></div></div>
  <div class="grp">${row('key','#8e8e93','账号','account')}${row('lock','#1aa7b8','隐私','fake:隐私')}${row('star','#e0a800','收藏','fake:收藏')}</div>
  <div class="grp">${row('chat','#22b07d','聊天','chatset')}${row('bell','#e5484d','通知','notif')}${row('data','#2fb35a','存储与数据','fake:存储与数据')}</div>
- <div class="grp">${row('help','#1b8cf2','帮助','fake:帮助')}${row('heart','#ff5c8a','邀请好友','fake:邀请好友')}</div>`}
+ <div class="grp">${row('help','#1b8cf2','帮助','fake:帮助')}${row('heart','#ff5c8a','邀请好友','fake:邀请好友')}</div>
+ <p style="text-align:center;color:#a0a3a8;font-size:12px;margin:22px 0 0">版本 14</p>`}
 function push(p){stack.push(p);subRender(true);$('sub').classList.remove('hide-r');syncTop()}
 function pop(){stack.pop();if(stack.length){subRender(true);return}$('sub').classList.add('hide-r');syncTop();
  if(dirty){dirty=false;const wr=new Set(RT.filter(R=>R.run).map(R=>R.cid));clearT();RT.forEach(R=>{R.run=false;R.typing=false;R.styp=null});reconcile();RT.forEach((R,ci)=>{if(wr.has(R.cid))step(ci)});startAuto()}theme();renderList();renderSetRoot();renderOther()}
@@ -890,7 +891,7 @@ subEl.addEventListener('input',upd);subEl.addEventListener('change',upd);subEl.a
 $('setRoot').addEventListener('click',onClick);
 
 theme();renderList();renderOther();
-try{if("serviceWorker"in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js")}catch(e){}
+try{if("serviceWorker"in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>r.update()).catch(()=>{})}catch(e){}
 idbOpen().then(idbLoad).then(()=>{renderList();RT.forEach((R,ci)=>{if(R.run){R.run=false;step(ci)}});startAuto()});
 }
 </script>
