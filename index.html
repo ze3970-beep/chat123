@@ -192,12 +192,15 @@ input,textarea,select{-webkit-user-select:text;user-select:text}
 .rwv{flex:1;display:flex;align-items:center;gap:2px;height:26px;overflow:hidden;justify-content:flex-end}
 .rwv i{flex:none;width:3px;border-radius:2px;background:#8f98a3}
 #rcancel{flex:none;cursor:pointer}
+#fday{position:absolute;left:50%;top:calc(62px + env(safe-area-inset-top));transform:translateX(-50%);z-index:4;margin:0;opacity:0;transition:opacity .3s;pointer-events:none;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+#fday.on{opacity:1}
 #panel{display:none;height:calc(250px + env(safe-area-inset-bottom));padding:20px 14px env(safe-area-inset-bottom);overflow-y:auto;-webkit-overflow-scrolling:touch;background:rgba(242,242,246,.82);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);border-top:.5px solid rgba(0,0,0,.06)}
 #chat.pnl #panel{display:block}
 .pbk{color:var(--ac);font-size:16px;padding:0 2px 8px;cursor:pointer}
 </style>
 <div id="chat" class="scr hide-r">
  <div class="msgs" id="msgs"></div>
+ <div id="fday" class="sys"></div>
  <div class="ch">
   <div class="back gl" id="back"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg><span id="bcount"></span></div>
   <div class="ci" id="cinfo"><div class="cp gl"><div class="av" id="cav"></div><div class="ctx"><div class="cn" id="cname"></div><div class="cs" id="csub"></div></div></div></div>
@@ -326,10 +329,9 @@ input,textarea,select{-webkit-user-select:text;user-select:text}
 {
 const KEY='propchat_v3',OLDS=['propchat_v2','propchat_v1'];
 const PAL=['#e07a5f','#3d85c6','#8e44ad','#16a085','#d35400','#c0392b','#2c7a7b','#b8860b'];
-const def=()=>({title:'聊天',accent:'#2a9d78',me:'#dcf3e7',bg:'#eef0f3',bgImg:'',delay:2,speed:70,readMine:true,enterSend:true,nBanner:true,nSound:'dingdong',nInChat:true,nSent:true,nSilent:false,
+const def=()=>({title:'聊天',accent:'#2a9d78',me:'#dcf3e7',bg:'#eef0f3',bgImg:'',autoDate:true,delay:2,speed:70,readMine:true,enterSend:true,nBanner:true,nSound:'dingdong',nInChat:true,nSent:true,nSilent:false,
  myName:'陈默',myAbout:'有事请留言',myPhone:'+86 138 0000 0000',myImg:'',fake:{},chats:[
  {name:'林晓',type:'single',av:'林',img:'',color:'#e07a5f',status:'在线',unread:2,msgs:[
-  {from:'sys',kind:'text',text:'今天',pre:true},
   {from:'them',kind:'text',text:'你到了吗？',tmode:'ago',ago:6,pre:true},
   {from:'me',kind:'text',text:'刚下车，五分钟',tmode:'ago',ago:5,pre:true,st:'read'},
   {from:'them',kind:'voice',dur:6,text:'',tmode:'ago',ago:1,pre:true},
@@ -339,20 +341,20 @@ const def=()=>({title:'聊天',accent:'#2a9d78',me:'#dcf3e7',bg:'#eef0f3',bgImg:
   {from:'them',kind:'text',text:'后门。快点。',pre:false,wait:false,delay:''}]},
  {name:'周末徒步群',type:'group',av:'山',img:'',color:'#3d85c6',status:'',unread:0,
   members:[{name:'阿杰',color:'#d35400'},{name:'小雨',color:'#8e44ad'},{name:'老王',color:'#16a085'}],msgs:[
-  {from:'老王',kind:'text',text:'周六早上七点，老地方集合',tmode:'ago',ago:50,pre:true},
-  {from:'小雨',kind:'text',text:'收到～我带水果',tmode:'ago',ago:45,pre:true},
+  {from:'老王',kind:'text',text:'周六早上七点，老地方集合',tmode:'days',days:1,time:'21:30',pre:true},
+  {from:'小雨',kind:'text',text:'收到～我带水果',tmode:'days',days:1,time:'21:34',pre:true},
   {from:'阿杰',kind:'text',text:'天气预报说周六有雨',tmode:'ago',ago:3,pre:true},
   {from:'小雨',kind:'text',text:'啊那还去吗',pre:false,wait:true,delay:''},
   {from:'老王',kind:'text',text:'小雨照去，大雨改期',pre:false,wait:false,delay:''},
   {from:'阿杰',kind:'text',text:'那就这么定了',pre:false,wait:true,delay:''}]},
  {name:'项目组',type:'group',av:'项',img:'',color:'#2c7a7b',status:'',unread:3,
   members:[{name:'陈经理',color:'#c0392b'},{name:'Amy',color:'#3d85c6'}],msgs:[
-  {from:'陈经理',kind:'text',text:'明天的汇报材料今晚发我',tmode:'ago',ago:90,pre:true},
-  {from:'Amy',kind:'text',text:'好的，九点前发',tmode:'ago',ago:80,pre:true},
+  {from:'陈经理',kind:'text',text:'明天的汇报材料今晚发我',tmode:'days',days:3,time:'18:20',pre:true},
+  {from:'Amy',kind:'text',text:'好的，九点前发',tmode:'days',days:3,time:'18:25',pre:true},
   {from:'陈经理',kind:'text',text:'辛苦了',tmode:'ago',ago:60,pre:true},
   {from:'陈经理',kind:'text',text:'材料收到了，明早九点会议室见',pre:false,trig:'auto',wait:false,delay:15}]}
 ]});
-function migrate(o){const d=def();o=Object.assign({},d,o,{chats:o.chats});o.fake=o.fake||{};o.chats.forEach(c=>c.msgs.forEach(m=>{if(!m.pre&&!m.trig)m.trig=m.wait?'wait':'next';if(m.pre&&!m.tmode){if(m.time){m.tmode='fixed'}else{m.tmode='ago';m.ago=+m.ago||0}}}));
+function migrate(o){const d=def();const U=()=>'x'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);const first=o.autoDate===undefined;o=Object.assign({},d,o,{chats:o.chats});if(first)o.chats.forEach(c=>{c.msgs=c.msgs.filter(m=>!(m.pre&&m.from==='sys'&&['今天','昨天'].includes(String(m.text).trim())))});o.fake=o.fake||{};o.chats.forEach(c=>{if(!c.id)c.id=U();c.msgs.forEach(m=>{if(!m.id)m.id=U()})});o.chats.forEach(c=>c.msgs.forEach(m=>{if(!m.pre&&!m.trig)m.trig=m.wait?'wait':'next';if(m.pre&&!m.tmode){if(m.time){m.tmode='fixed'}else{m.tmode='ago';m.ago=+m.ago||0}}}));
  o.chats.forEach(c=>{let flag=true;c.msgs=c.msgs.filter(m=>{m.kind=m.kind||'text';if(m.pre)return true;if(m.from==='me'){flag=true;return false}if(m.wait==null)m.wait=flag;flag=false;if(m.delay==null)m.delay='';return true})});return o}
 let S=null;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S){for(const k of OLDS){try{const o=JSON.parse(localStorage.getItem(k));if(o&&Array.isArray(o.chats)){S=o;break}}catch(e){}}}
@@ -360,14 +362,25 @@ S=migrate(S&&Array.isArray(S.chats)?S:def());
 const $=id=>document.getElementById(id);
 function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2600)}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch(e){toast('保存失败：空间不足，请换小一点的图片');return false}};
+save();
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const now=()=>{const d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
 const LOAD=now();
 const fmt=s=>{s=Math.max(0,Math.round(s||0));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 const clock=d=>String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
 function tgt(hm){const [h,mi]=String(hm||'').split(':').map(Number);if(isNaN(h))return null;const t=new Date();t.setHours(h,mi||0,0,0);return t.getTime()}
-function isSched(m,ci){if(!m.pre||m.tmode!=='fixed'||!m.time||!RT[ci])return false;const t=tgt(m.time);return t!=null&&t>RT[ci].base}
-function histTime(m,ci){if(m.tmode==='fixed'&&m.time)return m.time;return clock(new Date((RT[ci]?RT[ci].base:Date.now())-(+m.ago||0)*60000))}
+function histTs(m,ci){const base=RT[ci]?RT[ci].base:Date.now();
+ if(m.tmode==='fixed'&&m.time){const t=tgt(m.time);if(t!=null)return t}
+ if(m.tmode==='days'){const d=new Date(base);d.setDate(d.getDate()-(+m.days||0));const [h,mi]=String(m.time||'12:00').split(':').map(Number);d.setHours(isNaN(h)?12:h,mi||0,0,0);return d.getTime()}
+ if(m.tmode==='date'&&m.dt){const t=new Date(m.dt).getTime();if(!isNaN(t))return t}
+ return base-(+m.ago||0)*60000}
+function isSched(m,ci){if(!m.pre||!['fixed','date'].includes(m.tmode)||!RT[ci])return false;return histTs(m,ci)>RT[ci].base}
+const WD=['星期日','星期一','星期二','星期三','星期四','星期五','星期六'];
+const dayKey=t=>{const d=new Date(t);return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()};
+function dayDiff(t){const a=new Date(t);a.setHours(0,0,0,0);const b=new Date();b.setHours(0,0,0,0);return Math.round((b-a)/864e5)}
+function dayLabel(t){const n=dayDiff(t),d=new Date(t);if(n===0)return'今天';if(n===1)return'昨天';if(n>1&&n<7)return WD[d.getDay()];
+ return (d.getFullYear()===new Date().getFullYear()?'':d.getFullYear()+'年')+(d.getMonth()+1)+'月'+d.getDate()+'日 '+WD[d.getDay()]}
+function listLabel(t){if(t==null)return'';const n=dayDiff(t),d=new Date(t);if(n===0)return clock(d);if(n===1)return'昨天';if(n>1&&n<7)return WD[d.getDay()];return d.getFullYear()+'/'+(d.getMonth()+1)+'/'+d.getDate()}
 const fsize=b=>b>1048576?(b/1048576).toFixed(1)+' MB':Math.max(1,Math.round(b/1024))+' KB';
 const uid=()=>'x'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 
@@ -378,8 +391,18 @@ function idbLoad(){return new Promise(res=>{if(!db)return res();try{const q=db.t
 function mPut(id,v){MEDIA[id]=typeof v==='string'?v:URL.createObjectURL(v);if(!db){toast('此浏览器无法长期保存媒体，刷新后需重新上传');return}try{db.transaction('m','readwrite').objectStore('m').put(v,id)}catch(e){}}
 function mDel(id){if(!id)return;delete MEDIA[id];try{db&&db.transaction('m','readwrite').objectStore('m').delete(id)}catch(e){}}
 
-const fresh=()=>({base:Date.now(),due:new Set(),styp:null,log:[],rev:new Set(),ok:new Set(),read:false,trig:false,run:false,typing:false,extra:0,tm:[]});
-let RT=S.chats.map(fresh),cur=-1,dirty=false,LK=0;
+const fresh=(cid)=>({cid,base:Date.now(),due:new Set(),styp:null,log:[],rev:new Set(),ok:new Set(),read:false,trig:false,run:false,typing:false,extra:0,tm:[]});
+const RTK='propchat_rt1';let cur=-1,dirty=false,LK=0,rtT=null;
+function loadRT(){try{const a=JSON.parse(localStorage.getItem(RTK));if(Array.isArray(a)){const by={};a.forEach(o=>{if(o&&o.cid)by[o.cid]=o});
+ return S.chats.map(c=>{const o=by[c.id];if(!o)return fresh(c.id);return Object.assign(fresh(c.id),o,{rev:new Set(o.rev||[]),ok:new Set(o.ok||[]),due:new Set(o.due||[]),log:o.log||[],tm:[],typing:false,styp:null})})}}catch(e){}return null}
+function saveRT(){clearTimeout(rtT);try{localStorage.setItem(RTK,JSON.stringify(RT.map(R=>({cid:R.cid,base:R.base,read:R.read,extra:R.extra,trig:R.trig,run:R.run,rev:[...R.rev],ok:[...R.ok],due:[...R.due],
+ log:R.log.map(x=>x.me?Object.assign({},x,{src:x.mid?'':(String(x.src||'').startsWith('blob:')?'':x.src),audio:x.aid?'':(String(x.audio||'').startsWith('blob:')?'':x.audio)}):x)}))))}catch(e){}}
+const persist=()=>{clearTimeout(rtT);rtT=setTimeout(saveRT,300)};
+function reconcile(){const by={};RT.forEach(R=>{if(R&&R.cid)by[R.cid]=R});RT=S.chats.map(c=>by[c.id]||fresh(c.id));persist()}
+function dropMedia(R){(R.log||[]).forEach(x=>{if(x.mid)mDel(x.mid);if(x.aid)mDel(x.aid)})}
+let RT=loadRT()||S.chats.map(c=>fresh(c.id));
+RT.forEach(R=>R.log.forEach(x=>{if(x.me){const n=parseInt(String(x.key||'').slice(1));if(n>LK)LK=n}}));
+document.addEventListener('visibilitychange',()=>{if(document.hidden)saveRT()});window.addEventListener('pagehide',saveRT);
 const trigOf=m=>m.trig||(m.wait?'wait':'next');
 
 const IC={
@@ -416,10 +439,10 @@ function syncTop(){if(cur>=0){setTop(S.bgImg?(TOPC||S.bg):S.bg);return}
 function theme(){const r=document.documentElement.style;r.setProperty('--ac',S.accent);r.setProperty('--me',S.me);r.setProperty('--bg',S.bg);
  $('chat').style.backgroundImage=S.bgImg?`url(${S.bgImg})`:'none';
  if(S.bgImg)avgTop(S.bgImg).then(c=>{TOPC=c;syncTop()});else TOPC=null;$('ltitle').textContent=S.title||'聊天'}
-function fromMsg(m,key,time){return{from:m.from,kind:m.kind||'text',text:m.text,time,st:m.st||'read',src:MEDIA[m.media]||'',audio:MEDIA[m.audio]||'',dur:+m.dur||0,key}}
+function fromMsg(m,key,ts){return{from:m.from,kind:m.kind||'text',text:m.text,ts,time:ts==null?'':clock(new Date(ts)),st:m.st||'read',src:MEDIA[m.media]||'',audio:MEDIA[m.audio]||'',dur:+m.dur||0,key}}
 function items(ci){const c=S.chats[ci],R=RT[ci];
- return c.msgs.map((m,i)=>[m,i]).filter(([m])=>m.pre&&!isSched(m,ci)).map(([m,i])=>fromMsg(m,'p'+ci+'_'+i,histTime(m,ci)))
-  .concat(R.log.map(x=>x.me?x:fromMsg(c.msgs[x.i],'r'+ci+'_'+x.i,x.time)))}
+ return c.msgs.filter(m=>m.pre&&!isSched(m,ci)).map(m=>fromMsg(m,'p'+m.id,histTs(m,ci))).sort((a,b)=>a.ts-b.ts)
+  .concat(R.log.map(x=>{if(x.me)return Object.assign({},x,{src:x.src||MEDIA[x.mid]||'',audio:x.audio||MEDIA[x.aid]||''});const m=c.msgs.find(z=>z.id===x.id);return m?fromMsg(m,'r'+x.id,x.ts):null}).filter(Boolean))}
 const color=(c,n)=>(c.members||[]).find(x=>x.name===n)?.color||'#555';
 const unread=ci=>(RT[ci].read?0:(+S.chats[ci].unread||0))+RT[ci].extra;
 function preview(m){const t=m.text||'';switch(m.kind){
@@ -432,10 +455,10 @@ function renderList(){
  $('rows').innerHTML=S.chats.map((c,ci)=>{
   const v=items(ci).filter(m=>m.from!=='sys');const last=v[v.length-1];
   let p=last?preview(last):'';
-  if(RT[ci].typing){const n=c.msgs.find((m,k)=>!m.pre&&!RT[ci].rev.has(k));p=`<span style="color:var(--ac)">${c.type==='group'&&n?esc(n.from)+' ':''}正在输入…</span>`;return `<div class="row" data-ci="${ci}"><div class="av" style="${avStyle(c)}">${avTxt(c)}</div><div class="rb"><div class="rn">${esc(c.name)}</div><div class="rt">${esc(last?.time||'')}</div><div class="rp">${p}</div><div></div></div></div>`}
+  if(RT[ci].typing){const n=c.msgs.find(m=>!m.pre&&!RT[ci].rev.has(m.id));p=`<span style="color:var(--ac)">${c.type==='group'&&n?esc(n.from)+' ':''}正在输入…</span>`;return `<div class="row" data-ci="${ci}"><div class="av" style="${avStyle(c)}">${avTxt(c)}</div><div class="rb"><div class="rn">${esc(c.name)}</div><div class="rt">${esc(listLabel(last?.ts))}</div><div class="rp">${p}</div><div></div></div></div>`}
   if(last&&last.from==='me')p='我：'+p;else if(last&&c.type==='group')p=esc(last.from)+'：'+p;
   const u=unread(ci);
-  return `<div class="row" data-ci="${ci}"><div class="av" style="${avStyle(c)}">${avTxt(c)}</div><div class="rb"><div class="rn">${esc(c.name)}</div><div class="rt${u?' u':''}">${esc(last?.time||'')}</div><div class="rp">${p}</div>${u?`<div class="bd">${u}</div>`:'<div></div>'}</div></div>`}).join('');
+  return `<div class="row" data-ci="${ci}"><div class="av" style="${avStyle(c)}">${avTxt(c)}</div><div class="rb"><div class="rn">${esc(c.name)}</div><div class="rt${u?' u':''}">${esc(listLabel(last?.ts))}</div><div class="rp">${p}</div>${u?`<div class="bd">${u}</div>`:'<div></div>'}</div></div>`}).join('');
  const tot=S.chats.reduce((a,c,i)=>a+(i===cur?0:unread(i)),0);$('bcount').textContent=tot||'';
  const b=$('tabBadge');b.hidden=!tot;b.textContent=tot;
 }
@@ -449,10 +472,15 @@ function renderOther(){
 const tick=s=>s==='sent'?'<svg class="tk" viewBox="0 0 17 11"><path d="M4 6l3 3 6-7"/></svg>':`<svg class="tk${s==='delivered'?'':' r'}" viewBox="0 0 17 11"><path d="M1 6l3 3 6-7M7 8l1 1 6-7"/></svg>`;
 function bars(key){let h=0;for(const ch of key)h=(h*31+ch.charCodeAt(0))>>>0;let o='';for(let i=0;i<30;i++){h=(h*1103515245+12345)>>>0;o+=`<i style="height:${4+(h>>>16)%22}px"></i>`}return o}
 let KM={};
-let RM={ci:-1,keys:[],html:[],typ:false};
+let RM={ci:-1,keys:[],html:[],typ:false},fdT=null;
+$('msgs').addEventListener('scroll',()=>{const el=$('msgs'),top=el.getBoundingClientRect().top+el.clientHeight*0+parseFloat(getComputedStyle(el).paddingTop);let lab='';
+ for(const d of el.querySelectorAll('.day')){if(d.getBoundingClientRect().top<=top+4)lab=d.dataset.day;else break}
+ const f=$('fday');if(!lab){f.classList.remove('on');return}f.textContent=lab;f.classList.add('on');clearTimeout(fdT);fdT=setTimeout(()=>f.classList.remove('on'),1200)},{passive:true});
 function renderMsgs(){
  const c=S.chats[cur];let prev=null;KM={};
- const arr=items(cur).map(m=>({k:m.key,h:bubbleHTML(c,m,prev,(prev=m,0))}));
+ const arr=[];let lastDay=null;
+ items(cur).forEach(m=>{if(S.autoDate!==false&&m.ts!=null){const dk=dayKey(m.ts);if(dk!==lastDay){lastDay=dk;arr.push({k:'d'+dk,h:`<div data-id="d${dk}" class="sys day" data-day="${esc(dayLabel(m.ts))}">${esc(dayLabel(m.ts))}</div>`});prev={from:'sys'}}}
+  arr.push({k:m.key,h:bubbleHTML(c,m,prev)});prev=m});
  const el=$('msgs'),ty=el.querySelector(':scope>.typ');if(ty)ty.remove();
  const same=RM.ci===cur&&RM.keys.length<=arr.length&&RM.keys.every((k,i)=>k===arr[i].k);
  if(!same)el.innerHTML=arr.map(x=>x.h).join('');
@@ -488,19 +516,19 @@ const later=(ci,f,ms)=>RT[ci].tm.push(setTimeout(f,ms));
 function clearT(ci){(ci==null?RT:[RT[ci]]).forEach(R=>{if(R){R.tm.forEach(clearTimeout);R.tm=[]}})}
 function step(ci){
  const c=S.chats[ci],R=RT[ci];if(!c||!R)return;
- const i=c.msgs.findIndex((m,k)=>!m.pre&&!R.rev.has(k));
- if(i<0){R.run=false;return}
- const m=c.msgs[i];
- if(trigOf(m)==='wait'&&!R.ok.has(i)){if(R.trig){R.trig=false;R.ok.add(i)}else{R.run=false;return}}
+ const m=c.msgs.find(z=>!z.pre&&!R.rev.has(z.id));
+ if(!m){R.run=false;persist();return}
+ const id=m.id;
+ if(trigOf(m)==='wait'&&!R.ok.has(id)){if(R.trig){R.trig=false;R.ok.add(id)}else{R.run=false;persist();return}}
  R.run=true;
  const verb=m.kind==='voice'?'正在录音…':m.kind==='image'||m.kind==='video'?'正在发送照片…':'正在输入…';
  const dur=m.from==='sys'?0:m.kind==='voice'?Math.min(6000,1200+(+m.dur||3)*350):m.kind==='image'?1600:Math.min(8000,400+(m.text||'').length*(+S.speed||70));
  let d=(m.delay===''||m.delay==null?+S.delay:+m.delay)*1000;
  if(trigOf(m)==='at'){const [h,mi]=String(m.at||'').split(':').map(Number);if(!isNaN(h)){const t=new Date();t.setHours(h,mi||0,0,0);d=Math.max(0,t-Date.now()-dur)}}
- const reveal=()=>{R.rev.add(i);R.log.push({i,time:now()});if(S.readMine)R.log.forEach(x=>{if(x.me)x.st='read'})};
+ const reveal=()=>{if(R.rev.has(id))return;R.rev.add(id);R.log.push({id,ts:Date.now()});if(S.readMine)R.log.forEach(x=>{if(x.me)x.st='read'});persist()};
  if(m.from==='sys'){later(ci,()=>{reveal();if(cur===ci)renderMsgs();renderList();step(ci)},Math.max(300,d));return}
  later(ci,()=>{R.typing=true;if(cur===ci){sub(c.type==='group'?m.from+' '+verb:verb,1);renderMsgs()}else renderList();
-  later(ci,()=>{R.typing=false;reveal();
+  later(ci,()=>{R.typing=false;if(RT[ci]!==R||!S.chats[ci]||!S.chats[ci].msgs.some(z=>z.id===id)){R.run=false;return}reveal();
    if(cur===ci){baseSub();renderMsgs();if(S.nInChat)sfx('in')}else{R.extra++;R.read=R.read;notify(ci,m)}
    renderList();step(ci)},dur)},d);
 }
@@ -537,34 +565,37 @@ async function sfx(kind,name){
  else if(n==='bell'){note(1568,0,1.3,.18);note(3136,0,.5,.05);note(2349,.0,.8,.04)}
  else if(n==='tap'){note(1760,0,.14,.2,'triangle');note(2637,.07,.16,.12,'triangle')}
 }
-setInterval(()=>{const n=Date.now();S.chats.forEach((c,ci)=>{const R=RT[ci];if(!R)return;c.msgs.forEach((m,i)=>{
- if(!isSched(m,ci)||R.due.has(i))return;const t=tgt(m.time),inc=m.from!=='me'&&m.from!=='sys';
+setInterval(()=>{const n=Date.now();S.chats.forEach((c,ci)=>{const R=RT[ci];if(!R)return;c.msgs.forEach(m=>{const i=m.id;
+ if(!isSched(m,ci)||R.due.has(i))return;const t=histTs(m,ci),inc=m.from!=='me'&&m.from!=='sys';
  if(inc&&R.styp==null&&!R.typing&&n>=t-2500&&n<t){R.styp=i;R.typing=true;if(cur===ci){sub(c.type==='group'?m.from+' 正在输入…':'正在输入…',1);renderMsgs()}else renderList()}
  if(n>=t){R.due.add(i);if(R.styp===i){R.styp=null;R.typing=false;if(cur===ci)baseSub()}
-  R.log.push({i,time:m.time});
+  R.log.push({id:i,ts:histTs(m,ci)});persist();
   if(cur===ci){renderMsgs();if(inc&&S.nInChat)sfx('in');if(m.from==='me'&&S.nSent)sfx('out')}else if(inc){R.extra++;notify(ci,m)}
   renderList()}})})},250);
-function startAuto(){S.chats.forEach((c,ci)=>{const R=RT[ci];if(!R||R.run)return;const i=c.msgs.findIndex((m,k)=>!m.pre&&!R.rev.has(k));if(i>=0&&['auto','at'].includes(trigOf(c.msgs[i])))step(ci)})}
+function startAuto(){S.chats.forEach((c,ci)=>{const R=RT[ci];if(!R||R.run)return;const m=c.msgs.find(z=>!z.pre&&!R.rev.has(z.id));if(m&&['auto','at'].includes(trigOf(m)))step(ci)})}
 function pushMine(x){
  if(cur<0)return;const ci=cur,R=RT[ci];
- Object.assign(x,{me:true,from:'me',time:now(),st:'sent',key:'l'+(++LK)});
- R.log.push(x);renderMsgs();if(S.nSent)sfx('out');
- setTimeout(()=>{if(x.st==='sent')x.st='delivered';if(cur===ci)renderMsgs()},700);
+ Object.assign(x,{me:true,from:'me',time:now(),ts:Date.now(),st:'sent',key:'l'+(++LK)});
+ if(x.kind==='image'&&x.src&&!x.mid){x.mid=uid();mPut(x.mid,x.src)}
+ if(x.file){x.mid=uid();mPut(x.mid,x.file);x.src=MEDIA[x.mid];delete x.file}
+ if(x.blob){x.aid=uid();mPut(x.aid,x.blob);x.audio=MEDIA[x.aid];delete x.blob}
+ R.log.push(x);persist();renderMsgs();if(S.nSent)sfx('out');
+ setTimeout(()=>{if(x.st==='sent')x.st='delivered';persist();if(cur===ci)renderMsgs()},700);
  R.trig=true;if(!R.run)step(ci);
 }
 function grow(){const t=$('inp');t.style.height='44px';t.style.height=Math.min(132,Math.max(44,t.scrollHeight))+'px';
  const on=!!t.value.trim();$('snd').classList.toggle('on',on);$('mic').classList.toggle('off',on);$('camBtn').classList.toggle('off',on)}
 function sendText(){const t=$('inp'),txt=t.value.trim();if(!txt)return;t.value='';grow();pushMine({kind:'text',text:txt})}
 function open(ci){
- cur=ci;RT[ci].read=true;RT[ci].extra=0;RM.ci=-1;const c=S.chats[ci];
+ cur=ci;RT[ci].read=true;RT[ci].extra=0;RM.ci=-1;persist();const c=S.chats[ci];
  $('cav').innerHTML=avTxt(c);$('cav').setAttribute('style',avStyle(c));$('cname').textContent=c.name;
- if(RT[ci].typing){const n=c.msgs.find((m,k)=>!m.pre&&!RT[ci].rev.has(k));sub(c.type==='group'&&n?n.from+' 正在输入…':'正在输入…',1)}else baseSub();
+ if(RT[ci].typing){const n=c.msgs.find(m=>!m.pre&&!RT[ci].rev.has(m.id));sub(c.type==='group'&&n?n.from+' 正在输入…':'正在输入…',1)}else baseSub();
  $('inp').value='';grow();
  renderList();renderMsgs();$('chat').classList.remove('hide-r');syncTop();if(!RT[ci].run)step(ci);
 }
 function close(){$('inp').blur();closePanel();if(rec)stopRec(false);stopPlay();cur=-1;$('chat').classList.add('hide-r');renderList();syncTop()}
-function resetChat(){const ci=cur;clearT(ci);stopPlay();RT[ci]=fresh();open(ci);toast('已重置此会话')}
-function resetAll(){clearT();stopPlay();RT=S.chats.map(fresh);renderList();startAuto();toast('已重置全部会话')}
+function resetChat(){const ci=cur;clearT(ci);stopPlay();dropMedia(RT[ci]);RT[ci]=fresh(S.chats[ci].id);saveRT();open(ci);toast('已重置此会话')}
+function resetAll(){clearT();stopPlay();RT.forEach(dropMedia);RT=S.chats.map(c=>fresh(c.id));saveRT();renderList();startAuto();toast('已重置全部会话')}
 
 /* 语音播放 */
 let play=null;
@@ -589,7 +620,7 @@ async function startRec(){if(rec)return;
   r.stream=st;r.mr=new MediaRecorder(st);r.mr.ondataavailable=e=>{if(e.data.size)r.chunks.push(e.data)};r.mr.start()}}catch(e){if(rec)rec.sim=true}}
 function stopRec(send){const r=rec;if(!r)return;rec=null;clearInterval(r.iv);$('ib').classList.remove('rec');
  const dur=Math.max(1,Math.round((Date.now()-r.start)/1000));
- const fin=src=>{if(r.stream)r.stream.getTracks().forEach(t=>t.stop());if(send)pushMine({kind:'voice',dur,src:'',audio:src})};
+ const fin=src=>{if(r.stream)r.stream.getTracks().forEach(t=>t.stop());if(send)pushMine({kind:'voice',dur,src:'',audio:src,blob:r.chunks.length?new Blob(r.chunks,{type:(r.mr&&r.mr.mimeType)||'audio/mp4'}):undefined})};
  if(r.mr&&r.mr.state!=='inactive'){r.mr.onstop=()=>fin(r.chunks.length?URL.createObjectURL(new Blob(r.chunks,{type:r.mr.mimeType||'audio/mp4'})):'');r.mr.stop()}else fin('')}
 
 /* 图片工具 */
@@ -605,7 +636,7 @@ async function img(file,kind){
 /* 照片预览与发送 */
 let pend=null;
 async function pickMedia(file){if(!file)return;
- if(file.type.startsWith('video/')){pend={kind:'video',src:URL.createObjectURL(file)};$('pvm').innerHTML=`<video src="${pend.src}" controls playsinline></video>`}
+ if(file.type.startsWith('video/')){pend={kind:'video',src:URL.createObjectURL(file),file};$('pvm').innerHTML=`<video src="${pend.src}" controls playsinline></video>`}
  else{try{pend={kind:'image',src:await img(file,'photo')}}catch(e){toast('这张图片读不了，换一张试试');return}$('pvm').innerHTML=`<img src="${pend.src}" alt="">`}
  $('pvc').value='';$('pv').classList.add('on')}
 $('pvx').addEventListener('click',()=>{$('pv').classList.remove('on');pend=null});
@@ -614,7 +645,7 @@ $('vw').addEventListener('click',()=>{$('vw').classList.remove('on');$('vwm').in
 ['fPhoto','fCam'].forEach(id=>$(id).addEventListener('change',e=>{pickMedia(e.target.files[0]);e.target.value=''}));
 $('fDoc').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(f)pushMine({kind:'doc',name:f.name,size:fsize(f.size)})});
 $('fAud').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const u=URL.createObjectURL(f),a=new Audio(u);
- a.addEventListener('loadedmetadata',()=>pushMine({kind:'voice',dur:isFinite(a.duration)?a.duration:5,audio:u}));a.addEventListener('error',()=>toast('无法读取这个音频'))});
+ a.addEventListener('loadedmetadata',()=>pushMine({kind:'voice',dur:isFinite(a.duration)?a.duration:5,audio:u,blob:f}));a.addEventListener('error',()=>toast('无法读取这个音频'))});
 
 /* 附件面板 */
 const SHEET=[['photo','照片和视频','#1b8cf2','img'],['camera','相机','#3a3f45','cam'],['doc','文档','#6c5ce7','doc'],['audio','音频','#f08a24','music'],
@@ -701,14 +732,18 @@ function renderSetRoot(){
  <div class="grp">${row('help','#1b8cf2','帮助','fake:帮助')}${row('heart','#ff5c8a','邀请好友','fake:邀请好友')}</div>`}
 function push(p){stack.push(p);subRender(true);$('sub').classList.remove('hide-r');syncTop()}
 function pop(){stack.pop();if(stack.length){subRender(true);return}$('sub').classList.add('hide-r');syncTop();
- if(dirty){dirty=false;stopPlay();clearT();RT=S.chats.map(fresh);startAuto()}theme();renderList();renderSetRoot();renderOther()}
+ if(dirty){dirty=false;const wr=new Set(RT.filter(R=>R.run).map(R=>R.cid));clearT();RT.forEach(R=>{R.run=false;R.typing=false;R.styp=null});reconcile();RT.forEach((R,ci)=>{if(wr.has(R.cid))step(ci)});startAuto()}theme();renderList();renderSetRoot();renderOther()}
 const sname=(c,v)=>v==='me'?'我（右侧）':v==='sys'?'系统提示（居中）':v==='them'?c.name+'（左侧）':v;
 const people=c=>c.type==='group'?(c.members||[]).map(x=>x.name):['them'];
 function opts(c,list,val){if(!list.includes(val))list=list.concat([val]);return list.map(v=>`<option value="${esc(v)}"${v===val?' selected':''}>${esc(sname(c,v))}</option>`).join('')}
 function msgEd(c,ci,m,i,rep,k){
  const at=`data-c="${ci}" data-m="${i}"`,kind=m.kind||'text';
  const top=rep?`<select ${at} data-f="from">${opts(c,[...people(c),'sys'],m.from)}</select><select ${at} data-f="trig" data-r="1">${[['wait','等我发一条消息后'],['next','紧接上一条'],['auto','自动发来（不用打开会话）'],['at','定时发来（到点送达）']].map(([v,l])=>`<option value="${v}"${trigOf(m)===v?' selected':''}>${l}</option>`).join('')}</select>`
-  :`<select ${at} data-f="from" data-r="1">${opts(c,['me',...people(c),'sys'],m.from)}</select>${m.from==='sys'?'<span></span>':`<div style="display:flex;gap:6px"><select style="flex:1.2" ${at} data-f="tmode" data-r="1"><option value="ago"${m.tmode!=='fixed'?' selected':''}>几分钟前</option><option value="fixed"${m.tmode==='fixed'?' selected':''}>指定时间</option></select>${m.tmode==='fixed'?`<input style="flex:1" type="time" ${at} data-f="time" value="${esc(m.time||'')}">`:`<input style="flex:1" type="number" inputmode="numeric" min="0" ${at} data-n="1" data-f="ago" value="${+m.ago||0}">`}</div>`}`;
+  :`<select ${at} data-f="from" data-r="1">${opts(c,['me',...people(c),'sys'],m.from)}</select>${m.from==='sys'?'<span></span>':`<select ${at} data-f="tmode" data-r="1">${[['ago','几分钟前'],['fixed','今天 · 指定时间'],['days','几天前'],['date','指定日期']].map(([v,l])=>`<option value="${v}"${(m.tmode||'ago')===v?' selected':''}>${l}</option>`).join('')}</select>`}</div>${m.from==='sys'?'':`<div class="bar" style="padding:0 0 8px">${
+   m.tmode==='fixed'?`<span>时间</span><input style="width:120px" type="time" ${at} data-r="1" data-f="time" value="${esc(m.time||'')}">`
+  :m.tmode==='days'?`<input style="width:70px" type="number" inputmode="numeric" min="0" ${at} data-r="1" data-n="1" data-f="days" value="${+m.days||0}"><span>天前</span><input style="width:120px" type="time" ${at} data-r="1" data-f="time" value="${esc(m.time||'')}">`
+  :m.tmode==='date'?`<input style="flex:1" type="datetime-local" ${at} data-r="1" data-f="dt" value="${esc(m.dt||'')}">`
+  :`<input style="width:80px" type="number" inputmode="numeric" min="0" ${at} data-r="1" data-n="1" data-f="ago" value="${+m.ago||0}"><span>分钟前</span>`}<span class="sn" style="margin:0">→ ${esc(dayLabel(histTs(m,ci)))} ${esc(clock(new Date(histTs(m,ci))))}</span></div>`}<div>`;
  const ks=m.from==='sys'?'':`<div class="seg">${[['text','文字'],['image','图片'],['voice','语音']].map(([k,l])=>`<button class="${kind===k?'on':''}" data-a="kind" data-k="${k}" ${at}>${l}</button>`).join('')}</div>`;
  let body='';
  if(kind==='image')body=`<div class="bar">${MEDIA[m.media]?`<img class="thumb" src="${MEDIA[m.media]}" alt="">`:''}<label class="btn p">${m.media?'更换图片':'从相册选择图片'}<input type="file" accept="image/*" data-mimg="1" ${at}></label></div><textarea ${at} data-f="text" placeholder="图片说明（可选）">${esc(m.text)}</textarea>`;
@@ -745,6 +780,7 @@ function pageHTML(p){
   <div class="it"><span>壁纸图片</span><div class="bgp" style="${S.bgImg?`background-image:url(${S.bgImg})`:''}"></div></div>
   <div class="bar"><label class="btn">从相册选择<input type="file" accept="image/*" data-img="bg"></label>${S.bgImg?'<button class="btn d" data-a="clrbg">移除壁纸图片</button>':''}</div></div>
   <div class="st">聊天设置</div><div class="grp">
+  <div class="it"><span>自动显示日期（今天、昨天…）</span><input type="checkbox" class="sw" data-f="autoDate"${S.autoDate!==false?' checked':''}></div>
   <div class="it"><span>按回车键发送</span><input type="checkbox" class="sw" data-f="enterSend"${S.enterSend?' checked':''}></div>
   ${['媒体文件可见','保留已归档聊天'].map(x=>`<div class="it"><span>${x}</span><input type="checkbox" class="sw" data-fk="${x}"${S.fake[x]!==false?' checked':''}></div>`).join('')}</div>`;
  if(p==='convs')return `<div class="grp">${S.chats.map((c,ci)=>`<div class="it lk" data-a="go" data-p="conv:${ci}"><div class="av" style="${avStyle(c)}">${avTxt(c)}</div><span>${esc(c.name)}<br><small style="color:#999">${c.type==='group'?'群组':'单聊'} · ${c.msgs.filter(m=>m.pre).length} 条记录 · ${c.msgs.filter(m=>!m.pre).length} 条回复</small></span></div>`).join('')}
@@ -775,7 +811,7 @@ function pageHTML(p){
   <div class="it"><span>顶部状态</span><input data-c="${ci}" data-f="status" value="${esc(c.status)}" placeholder="${c.type==='group'?'留空=成员名单':'如：在线'}"></div>
   <div class="it"><span>列表未读数</span><input type="number" inputmode="numeric" data-n="1" data-c="${ci}" data-f="unread" value="${+c.unread||0}"></div>
   ${c.type==='group'?`<div style="padding:8px 0"><div class="sn" style="margin:0 0 6px">群成员（每行一个：名字 空格 颜色，颜色可省略）</div><textarea class="ta" data-c="${ci}" data-f="members" data-r="1">${esc((c.members||[]).map(x=>x.name+' '+x.color).join('\n'))}</textarea></div>`:''}</div>
- <div class="st">聊天记录（打开会话时已在屏幕上）</div><div class="sn" style="margin:-2px 4px 6px">“几分钟前”：按打开 App 时的真实时间往前推，例如填 5，16:30 打开就显示 16:25。<br>“指定时间”：选一个时刻。如果这个时刻还没到，这条消息会到点才出现（对方的消息会先显示“正在输入…”，并有通知和提示音）；已经过了的，打开时就直接显示。</div>
+ <div class="st">聊天记录（打开会话时已在屏幕上）</div><div class="sn" style="margin:-2px 4px 6px">日期分隔条（今天、昨天、星期几、几月几日）会按每条消息的时间自动生成，不用手动添加；消息也会按时间先后自动排列。<br>“几分钟前”：按打开 App 时的真实时间往前推，例如填 5，16:30 打开就显示 16:25。<br>“几天前”：例如 1 天前 21:30，会显示在“昨天”下面，哪天拍都一样。<br>“指定日期”：固定在某年某月某日某时。<br>“今天 · 指定时间”：选一个时刻。如果这个时刻还没到，这条消息会到点才出现（对方的消息会先显示“正在输入…”，并有通知和提示音）；已经过了的，打开时就直接显示。</div>
  <div class="grp">${hist.map(([m,i])=>msgEd(c,ci,m,i,false)).join('')||'<p class="sn">还没有记录。</p>'}
   <div class="addrow"><button class="btn p" data-a="addh" data-k="text" data-c="${ci}">＋ 文字</button><button class="btn p" data-a="addh" data-k="image" data-c="${ci}">＋ 图片</button><button class="btn p" data-a="addh" data-k="voice" data-c="${ci}">＋ 语音</button></div></div>
  <div class="st">对方回复（拍摄时按顺序出现）</div>
@@ -816,6 +852,7 @@ async function upd(e){
  if(f==='type'){if(v==='group'&&!(o.members&&o.members.length))o.members=[{name:'成员A',color:PAL[0]},{name:'成员B',color:PAL[1]}];
   o.msgs.forEach(x=>{if(v==='group'&&x.from==='them')x.from=o.members[0].name;if(v==='single'&&x.from!=='me'&&x.from!=='sys')x.from='them'})}
  if(f==='kind'&&v==='voice'&&!o.dur)o.dur=5;
+ if(f==='tmode'){const n=new Date();if(v==='fixed'&&!o.time)o.time=clock(n);if(v==='days'){if(!o.days)o.days=1;if(!o.time)o.time=clock(n)}if(v==='date'&&!o.dt){const d=new Date(n-864e5*2);o.dt=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')+'T'+clock(d)}}
  if(f==='trig'){o.wait=v==='wait';if(v==='at'&&!o.at){const t=new Date(Date.now()+5*60000);o.at=clock(t)}}
  if(f==='from'&&v==='sys')o.kind='text';
  save();theme();
@@ -827,8 +864,8 @@ function onClick(e){
  if(a==='pop'){pop();return}
  const c=+b.dataset.c,m=+b.dataset.m,ch=S.chats[c];dirty=true;
  const nk=b.dataset.k||'text';
- if(a==='addh'){const last=ch.msgs.map(x=>!!x.pre).lastIndexOf(true);ch.msgs.splice(last+1,0,{from:people(ch)[0],kind:nk,text:'',time:'',tmode:'ago',ago:0,pre:true,dur:nk==='voice'?5:undefined})}
- if(a==='addr')ch.msgs.push({from:people(ch)[0],kind:nk,text:'',pre:false,wait:true,trig:'wait',delay:'',dur:nk==='voice'?5:undefined});
+ if(a==='addh'){const last=ch.msgs.map(x=>!!x.pre).lastIndexOf(true);ch.msgs.splice(last+1,0,{id:uid(),from:people(ch)[0],kind:nk,text:'',time:'',tmode:'ago',ago:0,pre:true,dur:nk==='voice'?5:undefined})}
+ if(a==='addr')ch.msgs.push({id:uid(),from:people(ch)[0],kind:nk,text:'',pre:false,wait:true,trig:'wait',delay:'',dur:nk==='voice'?5:undefined});
  if(a==='kind'){const x=ch.msgs[m];x.kind=nk;if(nk==='voice'&&!x.dur)x.dur=5}
  if(a==='delm'){const x=ch.msgs[m];mDel(x.media);mDel(x.audio);ch.msgs.splice(m,1)}
  if(a==='up'||a==='dn'){const same=ch.msgs.map((x,k)=>[x,k]).filter(([x])=>!!x.pre===!!ch.msgs[m].pre).map(([,k])=>k);const p=same.indexOf(m),q=same[a==='up'?p-1:p+1];
@@ -842,10 +879,10 @@ function onClick(e){
  if(a==='clrmy')S.myImg='';
  if(a==='cup'&&c>0){S.chats.splice(c-1,0,S.chats.splice(c,1)[0]);stack[stack.length-1]='conv:'+(c-1)}
  if(a==='delc'){if(b.dataset.sure){ch.msgs.forEach(x=>{mDel(x.media);mDel(x.audio)});S.chats.splice(c,1);save();pop();return}b.dataset.sure=1;b.textContent='再点一次确认删除';return}
- if(a==='addc'){const g=b.dataset.t==='group';S.chats.push({name:g?'新群组':'新联系人',type:g?'group':'single',av:g?'群':'新',img:'',color:PAL[S.chats.length%PAL.length],status:g?'':'在线',unread:0,members:g?[{name:'成员A',color:PAL[0]},{name:'成员B',color:PAL[1]}]:undefined,msgs:[]});save();push('conv:'+(S.chats.length-1));return}
+ if(a==='addc'){const g=b.dataset.t==='group';S.chats.push({id:uid(),name:g?'新群组':'新联系人',type:g?'group':'single',av:g?'群':'新',img:'',color:PAL[S.chats.length%PAL.length],status:g?'':'在线',unread:0,members:g?[{name:'成员A',color:PAL[0]},{name:'成员B',color:PAL[1]}]:undefined,msgs:[]});save();push('conv:'+(S.chats.length-1));return}
  if(a==='json')showJson=!showJson;
- if(a==='reset'){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='再点一次确认恢复';return}S=def();toast('已恢复示例')}
- if(a==='imp'){try{const n=JSON.parse($('js').value);if(!Array.isArray(n.chats))throw 0;S=migrate(n);showJson=false;toast('已导入')}catch(x){toast('格式不对，请检查粘贴内容');return}}
+ if(a==='reset'){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='再点一次确认恢复';return}clearT();RT.forEach(dropMedia);S=migrate(def());RT=S.chats.map(c=>fresh(c.id));saveRT();toast('已恢复示例')}
+ if(a==='imp'){try{const n=JSON.parse($('js').value);if(!Array.isArray(n.chats))throw 0;clearT();S=migrate(n);RT=S.chats.map(c=>fresh(c.id));saveRT();showJson=false;toast('已导入')}catch(x){toast('格式不对，请检查粘贴内容');return}}
  save();theme();subRender();
 }
 const subEl=$('sub');
@@ -854,7 +891,7 @@ $('setRoot').addEventListener('click',onClick);
 
 theme();renderList();renderOther();
 try{if("serviceWorker"in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js")}catch(e){}
-idbOpen().then(idbLoad).then(()=>{renderList();startAuto()});
+idbOpen().then(idbLoad).then(()=>{renderList();RT.forEach((R,ci)=>{if(R.run){R.run=false;step(ci)}});startAuto()});
 }
 </script>
 </body>
