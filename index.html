@@ -113,10 +113,11 @@ input,textarea,select{-webkit-user-select:text;user-select:text}
 .cs.t{color:var(--ac)}
 .acts{flex:none;height:44px;border-radius:22px;display:flex;align-items:center;gap:22px;padding:0 15px}
 .acts svg.i{stroke:#111;width:23px;height:23px}
-.msgs{position:absolute;inset:0;z-index:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:calc(64px + env(safe-area-inset-top)) 10px var(--pb,84px);display:flex;flex-direction:column;gap:2px}
+.msgs{position:absolute;inset:0;z-index:1;overflow-y:auto;transform:translateZ(0);padding:calc(64px + env(safe-area-inset-top)) 10px var(--pb,84px);display:flex;flex-direction:column;gap:2px}
 
 .sys{align-self:center;color:#444;font-size:12.5px;padding:5px 12px;border-radius:12px;margin:8px 0;text-align:center;max-width:85%;background:rgba(255,255,255,.7);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
-.b{position:relative;max-width:78%;padding:7px 11px 8px 12px;border-radius:18px;font-size:17px;line-height:22px;white-space:pre-wrap;word-wrap:break-word;box-shadow:0 1px 1px rgba(0,0,0,.08);animation:pop .22s ease-out}
+.b{position:relative;max-width:78%;padding:7px 11px 8px 12px;border-radius:18px;font-size:17px;line-height:22px;white-space:pre-wrap;word-wrap:break-word;box-shadow:0 1px 1px rgba(0,0,0,.08)}
+.nw{animation:pop .22s ease-out}
 .b.in{align-self:flex-start;background:#fff}
 .b.out{align-self:flex-end;background:var(--me)}
 .b.f{margin-top:8px}
@@ -364,6 +365,8 @@ const now=()=>{const d=new Date();return String(d.getHours()).padStart(2,'0')+':
 const LOAD=now();
 const fmt=s=>{s=Math.max(0,Math.round(s||0));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 const clock=d=>String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+function tgt(hm){const [h,mi]=String(hm||'').split(':').map(Number);if(isNaN(h))return null;const t=new Date();t.setHours(h,mi||0,0,0);return t.getTime()}
+function isSched(m,ci){if(!m.pre||m.tmode!=='fixed'||!m.time||!RT[ci])return false;const t=tgt(m.time);return t!=null&&t>RT[ci].base}
 function histTime(m,ci){if(m.tmode==='fixed'&&m.time)return m.time;return clock(new Date((RT[ci]?RT[ci].base:Date.now())-(+m.ago||0)*60000))}
 const fsize=b=>b>1048576?(b/1048576).toFixed(1)+' MB':Math.max(1,Math.round(b/1024))+' KB';
 const uid=()=>'x'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
@@ -375,7 +378,7 @@ function idbLoad(){return new Promise(res=>{if(!db)return res();try{const q=db.t
 function mPut(id,v){MEDIA[id]=typeof v==='string'?v:URL.createObjectURL(v);if(!db){toast('此浏览器无法长期保存媒体，刷新后需重新上传');return}try{db.transaction('m','readwrite').objectStore('m').put(v,id)}catch(e){}}
 function mDel(id){if(!id)return;delete MEDIA[id];try{db&&db.transaction('m','readwrite').objectStore('m').delete(id)}catch(e){}}
 
-const fresh=()=>({base:Date.now(),log:[],rev:new Set(),ok:new Set(),read:false,trig:false,run:false,typing:false,extra:0,tm:[]});
+const fresh=()=>({base:Date.now(),due:new Set(),styp:null,log:[],rev:new Set(),ok:new Set(),read:false,trig:false,run:false,typing:false,extra:0,tm:[]});
 let RT=S.chats.map(fresh),cur=-1,dirty=false,LK=0;
 const trigOf=m=>m.trig||(m.wait?'wait':'next');
 
@@ -415,7 +418,7 @@ function theme(){const r=document.documentElement.style;r.setProperty('--ac',S.a
  if(S.bgImg)avgTop(S.bgImg).then(c=>{TOPC=c;syncTop()});else TOPC=null;$('ltitle').textContent=S.title||'聊天'}
 function fromMsg(m,key,time){return{from:m.from,kind:m.kind||'text',text:m.text,time,st:m.st||'read',src:MEDIA[m.media]||'',audio:MEDIA[m.audio]||'',dur:+m.dur||0,key}}
 function items(ci){const c=S.chats[ci],R=RT[ci];
- return c.msgs.map((m,i)=>[m,i]).filter(([m])=>m.pre).map(([m,i])=>fromMsg(m,'p'+ci+'_'+i,histTime(m,ci)))
+ return c.msgs.map((m,i)=>[m,i]).filter(([m])=>m.pre&&!isSched(m,ci)).map(([m,i])=>fromMsg(m,'p'+ci+'_'+i,histTime(m,ci)))
   .concat(R.log.map(x=>x.me?x:fromMsg(c.msgs[x.i],'r'+ci+'_'+x.i,x.time)))}
 const color=(c,n)=>(c.members||[]).find(x=>x.name===n)?.color||'#555';
 const unread=ci=>(RT[ci].read?0:(+S.chats[ci].unread||0))+RT[ci].extra;
@@ -446,12 +449,26 @@ function renderOther(){
 const tick=s=>s==='sent'?'<svg class="tk" viewBox="0 0 17 11"><path d="M4 6l3 3 6-7"/></svg>':`<svg class="tk${s==='delivered'?'':' r'}" viewBox="0 0 17 11"><path d="M1 6l3 3 6-7M7 8l1 1 6-7"/></svg>`;
 function bars(key){let h=0;for(const ch of key)h=(h*31+ch.charCodeAt(0))>>>0;let o='';for(let i=0;i<30;i++){h=(h*1103515245+12345)>>>0;o+=`<i style="height:${4+(h>>>16)%22}px"></i>`}return o}
 let KM={};
+let RM={ci:-1,keys:[],html:[],typ:false};
 function renderMsgs(){
  const c=S.chats[cur];let prev=null;KM={};
- $('msgs').innerHTML=items(cur).map(m=>{
+ const arr=items(cur).map(m=>({k:m.key,h:bubbleHTML(c,m,prev,(prev=m,0))}));
+ const el=$('msgs'),ty=el.querySelector(':scope>.typ');if(ty)ty.remove();
+ const same=RM.ci===cur&&RM.keys.length<=arr.length&&RM.keys.every((k,i)=>k===arr[i].k);
+ if(!same)el.innerHTML=arr.map(x=>x.h).join('');
+ else arr.forEach((x,i)=>{if(i<RM.keys.length){if(RM.html[i]!==x.h&&el.children[i])el.children[i].outerHTML=x.h}else{el.insertAdjacentHTML('beforeend',x.h);el.lastElementChild.classList.add('nw')}});
+ const tOn=!!RT[cur].typing;
+ if(tOn)el.insertAdjacentHTML('beforeend',`<div class="typ${RM.typ?'':' nw'}"><i></i><i></i><i></i></div>`);
+ RM={ci:cur,keys:arr.map(x=>x.k),html:arr.map(x=>x.h),typ:tOn};
+ el.scrollTop=el.scrollHeight;drawPlay();
+}
+function bubbleHTML(c,m,prev){
+ return addId(bubbleInner(c,m,prev),m.key)}
+const addId=(h,k)=>h.replace('<div ',`<div data-id="${k}" `);
+function bubbleInner(c,m,prev){
   KM[m.key]=m;
-  if(m.from==='sys'){prev=m;return `<div class="sys">${esc(m.text)}</div>`}
-  const out=m.from==='me',first=!prev||prev.from!==m.from;prev=m;
+  if(m.from==='sys'){return `<div class="sys">${esc(m.text)}</div>`}
+  const out=m.from==='me',first=!prev||prev.from!==m.from||prev.from==='sys';
   const who=(!out&&c.type==='group'&&first)?`<span class="who" style="color:${esc(color(c,m.from))}">${esc(m.from)}</span>`:'';
   const meta=`<span class="mt">${esc(m.time)}${out?tick(m.st):''}</span>`,cls=`b ${out?'out':'in'}${first?' f':''}`;
   switch(m.kind){
@@ -464,8 +481,6 @@ function renderMsgs(){
    case'contact':return `<div class="${cls}">${who}<div class="cc"><div class="av" style="background:#9aa3ad">${esc((m.name||'?')[0])}</div><b>${esc(m.name)}</b></div><div class="ccb">发消息</div>${meta}</div>`;
    case'poll':return `<div class="${cls}">${who}<div class="poll"><b>${esc(m.text)}</b><small>选择一项</small>${(m.opts||[]).map(o=>`<div class="po"><i></i><span>${esc(o)}</span></div>`).join('')}</div>${meta}</div>`;
    default:return `<div class="${cls}">${who}${esc(m.text)}${meta}</div>`}
- }).join('')+(RT[cur].typing?'<div class="typ"><i></i><i></i><i></i></div>':'');
- const el=$('msgs');el.scrollTop=el.scrollHeight;drawPlay();
 }
 function sub(t,on){const s=$('csub');s.textContent=t;s.classList.toggle('t',!!on)}
 function baseSub(){const c=S.chats[cur];sub(c.type==='group'?(c.status||['我'].concat((c.members||[]).map(x=>x.name)).join('、')):(c.status||''))}
@@ -522,6 +537,13 @@ async function sfx(kind,name){
  else if(n==='bell'){note(1568,0,1.3,.18);note(3136,0,.5,.05);note(2349,.0,.8,.04)}
  else if(n==='tap'){note(1760,0,.14,.2,'triangle');note(2637,.07,.16,.12,'triangle')}
 }
+setInterval(()=>{const n=Date.now();S.chats.forEach((c,ci)=>{const R=RT[ci];if(!R)return;c.msgs.forEach((m,i)=>{
+ if(!isSched(m,ci)||R.due.has(i))return;const t=tgt(m.time),inc=m.from!=='me'&&m.from!=='sys';
+ if(inc&&R.styp==null&&!R.typing&&n>=t-2500&&n<t){R.styp=i;R.typing=true;if(cur===ci){sub(c.type==='group'?m.from+' 正在输入…':'正在输入…',1);renderMsgs()}else renderList()}
+ if(n>=t){R.due.add(i);if(R.styp===i){R.styp=null;R.typing=false;if(cur===ci)baseSub()}
+  R.log.push({i,time:m.time});
+  if(cur===ci){renderMsgs();if(inc&&S.nInChat)sfx('in');if(m.from==='me'&&S.nSent)sfx('out')}else if(inc){R.extra++;notify(ci,m)}
+  renderList()}})})},250);
 function startAuto(){S.chats.forEach((c,ci)=>{const R=RT[ci];if(!R||R.run)return;const i=c.msgs.findIndex((m,k)=>!m.pre&&!R.rev.has(k));if(i>=0&&['auto','at'].includes(trigOf(c.msgs[i])))step(ci)})}
 function pushMine(x){
  if(cur<0)return;const ci=cur,R=RT[ci];
@@ -534,7 +556,7 @@ function grow(){const t=$('inp');t.style.height='44px';t.style.height=Math.min(1
  const on=!!t.value.trim();$('snd').classList.toggle('on',on);$('mic').classList.toggle('off',on);$('camBtn').classList.toggle('off',on)}
 function sendText(){const t=$('inp'),txt=t.value.trim();if(!txt)return;t.value='';grow();pushMine({kind:'text',text:txt})}
 function open(ci){
- cur=ci;RT[ci].read=true;RT[ci].extra=0;const c=S.chats[ci];
+ cur=ci;RT[ci].read=true;RT[ci].extra=0;RM.ci=-1;const c=S.chats[ci];
  $('cav').innerHTML=avTxt(c);$('cav').setAttribute('style',avStyle(c));$('cname').textContent=c.name;
  if(RT[ci].typing){const n=c.msgs.find((m,k)=>!m.pre&&!RT[ci].rev.has(k));sub(c.type==='group'&&n?n.from+' 正在输入…':'正在输入…',1)}else baseSub();
  $('inp').value='';grow();
@@ -753,7 +775,7 @@ function pageHTML(p){
   <div class="it"><span>顶部状态</span><input data-c="${ci}" data-f="status" value="${esc(c.status)}" placeholder="${c.type==='group'?'留空=成员名单':'如：在线'}"></div>
   <div class="it"><span>列表未读数</span><input type="number" inputmode="numeric" data-n="1" data-c="${ci}" data-f="unread" value="${+c.unread||0}"></div>
   ${c.type==='group'?`<div style="padding:8px 0"><div class="sn" style="margin:0 0 6px">群成员（每行一个：名字 空格 颜色，颜色可省略）</div><textarea class="ta" data-c="${ci}" data-f="members" data-r="1">${esc((c.members||[]).map(x=>x.name+' '+x.color).join('\n'))}</textarea></div>`:''}</div>
- <div class="st">聊天记录（打开会话时已在屏幕上）</div><div class="sn" style="margin:-2px 4px 6px">时间选“几分钟前”会按打开 App 的真实时间自动换算；选“指定时间”可用时间选择器设定。</div>
+ <div class="st">聊天记录（打开会话时已在屏幕上）</div><div class="sn" style="margin:-2px 4px 6px">“几分钟前”：按打开 App 时的真实时间往前推，例如填 5，16:30 打开就显示 16:25。<br>“指定时间”：选一个时刻。如果这个时刻还没到，这条消息会到点才出现（对方的消息会先显示“正在输入…”，并有通知和提示音）；已经过了的，打开时就直接显示。</div>
  <div class="grp">${hist.map(([m,i])=>msgEd(c,ci,m,i,false)).join('')||'<p class="sn">还没有记录。</p>'}
   <div class="addrow"><button class="btn p" data-a="addh" data-k="text" data-c="${ci}">＋ 文字</button><button class="btn p" data-a="addh" data-k="image" data-c="${ci}">＋ 图片</button><button class="btn p" data-a="addh" data-k="voice" data-c="${ci}">＋ 语音</button></div></div>
  <div class="st">对方回复（拍摄时按顺序出现）</div>
