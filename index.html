@@ -296,48 +296,66 @@ input,textarea,select{-webkit-user-select:text;user-select:text}
 .m textarea,.ta{min-height:44px;resize:vertical}
 .m .bar{padding:6px 0 0}
 .m .btn{min-height:34px;padding:0 12px}
-.thumb{width:56px;height:56px;border-radius:8px;object-fit:cover;background:#eee}
+.seg{display:flex;background:#eef0f3;border-radius:9px;padding:2px;margin-bottom:8px}
+.seg button{flex:1;min-height:34px;border:0;background:none;border-radius:7px;font:15px var(--ff);color:#444;cursor:pointer}
+.seg button.on{background:#fff;color:#111;font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.addrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:10px 0}
+.addrow .btn{padding:0 6px}
+.thumb{width:72px;height:72px;width:56px;height:56px;border-radius:8px;object-fit:cover;background:#eee}
 .big{display:flex;align-items:center;gap:14px;padding:12px 0}
 .big .av{width:72px;height:72px;font-size:28px}
 .bgp{width:64px;height:100px;border-radius:8px;border:1px solid #ddd;background:var(--bg) center/cover}
 </style>
 <div id="sub" class="scr hide-r setz"><div class="eh" id="eh"></div><div class="eb" id="eb"></div></div>
+<style>
+#nb{position:fixed;left:8px;right:8px;top:calc(8px + env(safe-area-inset-top));z-index:70;display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:24px;transform:translateY(calc(-100% - 60px));transition:transform .4s cubic-bezier(.2,.9,.3,1.15);cursor:pointer;background:rgba(250,250,252,.78);-webkit-backdrop-filter:blur(28px) saturate(180%);backdrop-filter:blur(28px) saturate(180%);box-shadow:0 10px 30px rgba(0,0,0,.18),0 0 0 .5px rgba(0,0,0,.05)}
+#nb.on{transform:none}
+#nb .av{width:42px;height:42px;font-size:17px}
+#nb .nt{flex:1;min-width:0}
+#nb .nh{display:flex;justify-content:space-between;gap:8px;font-size:15px;line-height:20px}
+#nb .nh b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#nb .nh span{flex:none;color:#8a8f98;font-size:13px}
+#nb .nm{font-size:15px;line-height:20px;color:#222;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+#nb .nm svg{width:15px;height:15px;vertical-align:-2px;stroke:#666;fill:none;stroke-width:2}
+</style>
+<div id="nb"></div>
 <div class="toast" id="toast"></div>
 
 <script>
 {
 const KEY='propchat_v3',OLDS=['propchat_v2','propchat_v1'];
 const PAL=['#e07a5f','#3d85c6','#8e44ad','#16a085','#d35400','#c0392b','#2c7a7b','#b8860b'];
-const def=()=>({title:'聊天',accent:'#2a9d78',me:'#dcf3e7',bg:'#eef0f3',bgImg:'',delay:2,speed:70,readMine:true,enterSend:true,
+const def=()=>({title:'聊天',accent:'#2a9d78',me:'#dcf3e7',bg:'#eef0f3',bgImg:'',delay:2,speed:70,readMine:true,enterSend:true,nBanner:true,nSound:'dingdong',nInChat:true,nSent:true,nSilent:false,
  myName:'陈默',myAbout:'有事请留言',myPhone:'+86 138 0000 0000',myImg:'',fake:{},chats:[
  {name:'林晓',type:'single',av:'林',img:'',color:'#e07a5f',status:'在线',unread:2,msgs:[
   {from:'sys',kind:'text',text:'今天',pre:true},
-  {from:'them',kind:'text',text:'你到了吗？',time:'',pre:true},
-  {from:'me',kind:'text',text:'刚下车，五分钟',time:'',pre:true,st:'read'},
-  {from:'them',kind:'voice',dur:6,text:'',time:'',pre:true},
+  {from:'them',kind:'text',text:'你到了吗？',tmode:'ago',ago:6,pre:true},
+  {from:'me',kind:'text',text:'刚下车，五分钟',tmode:'ago',ago:5,pre:true,st:'read'},
+  {from:'them',kind:'voice',dur:6,text:'',tmode:'ago',ago:1,pre:true},
   {from:'them',kind:'text',text:'等等，先别过来。',pre:false,wait:true,delay:''},
   {from:'them',kind:'text',text:'好像有人在跟着我',pre:false,wait:false,delay:''},
   {from:'them',kind:'voice',dur:9,text:'',pre:false,wait:true,delay:''},
   {from:'them',kind:'text',text:'后门。快点。',pre:false,wait:false,delay:''}]},
  {name:'周末徒步群',type:'group',av:'山',img:'',color:'#3d85c6',status:'',unread:0,
   members:[{name:'阿杰',color:'#d35400'},{name:'小雨',color:'#8e44ad'},{name:'老王',color:'#16a085'}],msgs:[
-  {from:'老王',kind:'text',text:'周六早上七点，老地方集合',time:'',pre:true},
-  {from:'小雨',kind:'text',text:'收到～我带水果',time:'',pre:true},
-  {from:'阿杰',kind:'text',text:'天气预报说周六有雨',time:'',pre:true},
+  {from:'老王',kind:'text',text:'周六早上七点，老地方集合',tmode:'ago',ago:50,pre:true},
+  {from:'小雨',kind:'text',text:'收到～我带水果',tmode:'ago',ago:45,pre:true},
+  {from:'阿杰',kind:'text',text:'天气预报说周六有雨',tmode:'ago',ago:3,pre:true},
   {from:'小雨',kind:'text',text:'啊那还去吗',pre:false,wait:true,delay:''},
   {from:'老王',kind:'text',text:'小雨照去，大雨改期',pre:false,wait:false,delay:''},
   {from:'阿杰',kind:'text',text:'那就这么定了',pre:false,wait:true,delay:''}]},
  {name:'项目组',type:'group',av:'项',img:'',color:'#2c7a7b',status:'',unread:3,
   members:[{name:'陈经理',color:'#c0392b'},{name:'Amy',color:'#3d85c6'}],msgs:[
-  {from:'陈经理',kind:'text',text:'明天的汇报材料今晚发我',time:'',pre:true},
-  {from:'Amy',kind:'text',text:'好的，九点前发',time:'',pre:true},
-  {from:'陈经理',kind:'text',text:'辛苦了',time:'',pre:true}]}
+  {from:'陈经理',kind:'text',text:'明天的汇报材料今晚发我',tmode:'ago',ago:90,pre:true},
+  {from:'Amy',kind:'text',text:'好的，九点前发',tmode:'ago',ago:80,pre:true},
+  {from:'陈经理',kind:'text',text:'辛苦了',tmode:'ago',ago:60,pre:true},
+  {from:'陈经理',kind:'text',text:'材料收到了，明早九点会议室见',pre:false,trig:'auto',wait:false,delay:15}]}
 ]});
-function migrate(o){const d=def();o=Object.assign({},d,o,{chats:o.chats});o.fake=o.fake||{};
+function migrate(o){const d=def();o=Object.assign({},d,o,{chats:o.chats});o.fake=o.fake||{};o.chats.forEach(c=>c.msgs.forEach(m=>{if(!m.pre&&!m.trig)m.trig=m.wait?'wait':'next';if(m.pre&&!m.tmode){if(m.time){m.tmode='fixed'}else{m.tmode='ago';m.ago=+m.ago||0}}}));
  o.chats.forEach(c=>{let flag=true;c.msgs=c.msgs.filter(m=>{m.kind=m.kind||'text';if(m.pre)return true;if(m.from==='me'){flag=true;return false}if(m.wait==null)m.wait=flag;flag=false;if(m.delay==null)m.delay='';return true})});return o}
 let S=null;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S){for(const k of OLDS){try{const o=JSON.parse(localStorage.getItem(k));if(o&&Array.isArray(o.chats)){S=o;break}}catch(e){}}}
-S=S&&Array.isArray(S.chats)?migrate(S):def();
+S=migrate(S&&Array.isArray(S.chats)?S:def());
 const $=id=>document.getElementById(id);
 function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2600)}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch(e){toast('保存失败：空间不足，请换小一点的图片');return false}};
@@ -345,6 +363,8 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const now=()=>{const d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
 const LOAD=now();
 const fmt=s=>{s=Math.max(0,Math.round(s||0));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const clock=d=>String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+function histTime(m,ci){if(m.tmode==='fixed'&&m.time)return m.time;return clock(new Date((RT[ci]?RT[ci].base:Date.now())-(+m.ago||0)*60000))}
 const fsize=b=>b>1048576?(b/1048576).toFixed(1)+' MB':Math.max(1,Math.round(b/1024))+' KB';
 const uid=()=>'x'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 
@@ -355,8 +375,9 @@ function idbLoad(){return new Promise(res=>{if(!db)return res();try{const q=db.t
 function mPut(id,v){MEDIA[id]=typeof v==='string'?v:URL.createObjectURL(v);if(!db){toast('此浏览器无法长期保存媒体，刷新后需重新上传');return}try{db.transaction('m','readwrite').objectStore('m').put(v,id)}catch(e){}}
 function mDel(id){if(!id)return;delete MEDIA[id];try{db&&db.transaction('m','readwrite').objectStore('m').delete(id)}catch(e){}}
 
-const fresh=()=>({log:[],rev:new Set(),ok:new Set(),read:false,trig:false,run:false});
-let RT=S.chats.map(fresh),cur=-1,timers=[],typing=null,dirty=false,LK=0;
+const fresh=()=>({base:Date.now(),log:[],rev:new Set(),ok:new Set(),read:false,trig:false,run:false,typing:false,extra:0,tm:[]});
+let RT=S.chats.map(fresh),cur=-1,dirty=false,LK=0;
+const trigOf=m=>m.trig||(m.wait?'wait':'next');
 
 const IC={
  cam:'<rect x="3" y="7" width="18" height="13" rx="2"/><circle cx="12" cy="13.5" r="3.5"/><path d="M8 7l2-3h4l2 3"/>',
@@ -394,10 +415,10 @@ function theme(){const r=document.documentElement.style;r.setProperty('--ac',S.a
  if(S.bgImg)avgTop(S.bgImg).then(c=>{TOPC=c;syncTop()});else TOPC=null;$('ltitle').textContent=S.title||'聊天'}
 function fromMsg(m,key,time){return{from:m.from,kind:m.kind||'text',text:m.text,time,st:m.st||'read',src:MEDIA[m.media]||'',audio:MEDIA[m.audio]||'',dur:+m.dur||0,key}}
 function items(ci){const c=S.chats[ci],R=RT[ci];
- return c.msgs.map((m,i)=>[m,i]).filter(([m])=>m.pre).map(([m,i])=>fromMsg(m,'p'+ci+'_'+i,m.time||LOAD))
+ return c.msgs.map((m,i)=>[m,i]).filter(([m])=>m.pre).map(([m,i])=>fromMsg(m,'p'+ci+'_'+i,histTime(m,ci)))
   .concat(R.log.map(x=>x.me?x:fromMsg(c.msgs[x.i],'r'+ci+'_'+x.i,x.time)))}
 const color=(c,n)=>(c.members||[]).find(x=>x.name===n)?.color||'#555';
-const unread=ci=>RT[ci].read?0:(+S.chats[ci].unread||0);
+const unread=ci=>(RT[ci].read?0:(+S.chats[ci].unread||0))+RT[ci].extra;
 function preview(m){const t=m.text||'';switch(m.kind){
  case'image':return svg('cam')+' '+esc(t||'照片');case'video':return svg('cam')+' 视频';
  case'voice':return svg('mic')+' '+fmt(m.dur);case'doc':return svg('doc')+' '+esc(m.name||'文档');
@@ -408,6 +429,7 @@ function renderList(){
  $('rows').innerHTML=S.chats.map((c,ci)=>{
   const v=items(ci).filter(m=>m.from!=='sys');const last=v[v.length-1];
   let p=last?preview(last):'';
+  if(RT[ci].typing){const n=c.msgs.find((m,k)=>!m.pre&&!RT[ci].rev.has(k));p=`<span style="color:var(--ac)">${c.type==='group'&&n?esc(n.from)+' ':''}正在输入…</span>`;return `<div class="row" data-ci="${ci}"><div class="av" style="${avStyle(c)}">${avTxt(c)}</div><div class="rb"><div class="rn">${esc(c.name)}</div><div class="rt">${esc(last?.time||'')}</div><div class="rp">${p}</div><div></div></div></div>`}
   if(last&&last.from==='me')p='我：'+p;else if(last&&c.type==='group')p=esc(last.from)+'：'+p;
   const u=unread(ci);
   return `<div class="row" data-ci="${ci}"><div class="av" style="${avStyle(c)}">${avTxt(c)}</div><div class="rb"><div class="rn">${esc(c.name)}</div><div class="rt${u?' u':''}">${esc(last?.time||'')}</div><div class="rp">${p}</div>${u?`<div class="bd">${u}</div>`:'<div></div>'}</div></div>`}).join('');
@@ -442,47 +464,85 @@ function renderMsgs(){
    case'contact':return `<div class="${cls}">${who}<div class="cc"><div class="av" style="background:#9aa3ad">${esc((m.name||'?')[0])}</div><b>${esc(m.name)}</b></div><div class="ccb">发消息</div>${meta}</div>`;
    case'poll':return `<div class="${cls}">${who}<div class="poll"><b>${esc(m.text)}</b><small>选择一项</small>${(m.opts||[]).map(o=>`<div class="po"><i></i><span>${esc(o)}</span></div>`).join('')}</div>${meta}</div>`;
    default:return `<div class="${cls}">${who}${esc(m.text)}${meta}</div>`}
- }).join('')+(typing?'<div class="typ"><i></i><i></i><i></i></div>':'');
+ }).join('')+(RT[cur].typing?'<div class="typ"><i></i><i></i><i></i></div>':'');
  const el=$('msgs');el.scrollTop=el.scrollHeight;drawPlay();
 }
 function sub(t,on){const s=$('csub');s.textContent=t;s.classList.toggle('t',!!on)}
 function baseSub(){const c=S.chats[cur];sub(c.type==='group'?(c.status||['我'].concat((c.members||[]).map(x=>x.name)).join('、')):(c.status||''))}
-const later=(f,ms)=>timers.push(setTimeout(f,ms));
-function clearT(){timers.forEach(clearTimeout);timers=[]}
-
-function step(){
- const ci=cur,c=S.chats[ci],R=RT[ci];
+const later=(ci,f,ms)=>RT[ci].tm.push(setTimeout(f,ms));
+function clearT(ci){(ci==null?RT:[RT[ci]]).forEach(R=>{if(R){R.tm.forEach(clearTimeout);R.tm=[]}})}
+function step(ci){
+ const c=S.chats[ci],R=RT[ci];if(!c||!R)return;
  const i=c.msgs.findIndex((m,k)=>!m.pre&&!R.rev.has(k));
  if(i<0){R.run=false;return}
  const m=c.msgs[i];
- if(m.wait&&!R.ok.has(i)){if(R.trig){R.trig=false;R.ok.add(i)}else{R.run=false;return}}
+ if(trigOf(m)==='wait'&&!R.ok.has(i)){if(R.trig){R.trig=false;R.ok.add(i)}else{R.run=false;return}}
  R.run=true;
- const d=(m.delay===''||m.delay==null?+S.delay:+m.delay)*1000;
- const reveal=()=>{R.rev.add(i);R.log.push({i,time:now()});if(S.readMine)R.log.forEach(x=>{if(x.me)x.st='read'})};
- if(m.from==='sys'){later(()=>{reveal();renderMsgs();step()},Math.max(300,d));return}
  const verb=m.kind==='voice'?'正在录音…':m.kind==='image'||m.kind==='video'?'正在发送照片…':'正在输入…';
- const dur=m.kind==='voice'?Math.min(6000,1200+(+m.dur||3)*350):m.kind==='image'?1600:Math.min(8000,400+(m.text||'').length*(+S.speed||70));
- later(()=>{typing=1;sub(c.type==='group'?m.from+' '+verb:verb,1);renderMsgs();
-  later(()=>{typing=null;reveal();baseSub();renderMsgs();step()},dur)},d);
+ const dur=m.from==='sys'?0:m.kind==='voice'?Math.min(6000,1200+(+m.dur||3)*350):m.kind==='image'?1600:Math.min(8000,400+(m.text||'').length*(+S.speed||70));
+ let d=(m.delay===''||m.delay==null?+S.delay:+m.delay)*1000;
+ if(trigOf(m)==='at'){const [h,mi]=String(m.at||'').split(':').map(Number);if(!isNaN(h)){const t=new Date();t.setHours(h,mi||0,0,0);d=Math.max(0,t-Date.now()-dur)}}
+ const reveal=()=>{R.rev.add(i);R.log.push({i,time:now()});if(S.readMine)R.log.forEach(x=>{if(x.me)x.st='read'})};
+ if(m.from==='sys'){later(ci,()=>{reveal();if(cur===ci)renderMsgs();renderList();step(ci)},Math.max(300,d));return}
+ later(ci,()=>{R.typing=true;if(cur===ci){sub(c.type==='group'?m.from+' '+verb:verb,1);renderMsgs()}else renderList();
+  later(ci,()=>{R.typing=false;reveal();
+   if(cur===ci){baseSub();renderMsgs();if(S.nInChat)sfx('in')}else{R.extra++;R.read=R.read;notify(ci,m)}
+   renderList();step(ci)},dur)},d);
 }
+let nbT=null,nbC=-1;
+function notify(ci,m){
+ const c=S.chats[ci];if(S.nSound!=='none')sfx('notify');if(!S.nBanner)return;
+ const t=c.type==='group'?`${m.from} @ ${c.name}`:c.name;
+ const nb=$('nb');nb.innerHTML=`<div class="av" style="${avStyle(c)}">${avTxt(c)}</div><div class="nt"><div class="nh"><b>${esc(t)}</b><span>现在</span></div><div class="nm">${preview(fromMsg(m,'',''))}</div></div>`;
+ nbC=ci;nb.classList.remove('on');void nb.offsetWidth;nb.classList.add('on');clearTimeout(nbT);nbT=setTimeout(()=>nb.classList.remove('on'),4500)}
+$('nb').addEventListener('click',()=>{const ci=nbC;$('nb').classList.remove('on');if(ci<0||!S.chats[ci])return;
+ if(stack.length){stack=[];$('sub').classList.add('hide-r')}
+ if(cur>=0&&cur!==ci)close();
+ const t=document.querySelector('#tabs [data-tab="chats"]');if(!t.classList.contains('on'))t.click();
+ if(cur!==ci)open(ci)});
+let AC=null,TONEBUF=null;
+function ac(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state!=='running')AC.resume().catch(()=>{});return AC}
+function applySession(){try{if(navigator.audioSession)navigator.audioSession.type=S.nSilent?'playback':'auto'}catch(e){}}
+let unlocked=false;
+function unlock(){const a=ac();if(!a||unlocked)return;try{const b=a.createBuffer(1,1,22050),s=a.createBufferSource();s.buffer=b;s.connect(a.destination);s.start(0);unlocked=true}catch(e){}}
+['touchstart','touchend','click'].forEach(ev=>document.addEventListener(ev,unlock,{passive:true,capture:true}));
+async function loadTone(){if(!MEDIA.tone)return null;if(TONEBUF)return TONEBUF;try{const a=ac();const ab=await(await fetch(MEDIA.tone)).arrayBuffer();TONEBUF=await a.decodeAudioData(ab)}catch(e){TONEBUF=null}return TONEBUF}
+const TONES={dingdong:'叮咚',rise:'上扬',drop:'水滴',bell:'铃声',tap:'轻响',custom:'自定义（上传的音频）',none:'无'};
+async function sfx(kind,name){
+ const a=ac();if(!a)return;applySession();
+ const t0=a.currentTime+.03;
+ const note=(f,st,len,vol=.22,type='sine',f2)=>{const o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,t0+st);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t0+st+len);g.gain.setValueAtTime(.0001,t0+st);g.gain.exponentialRampToValueAtTime(vol,t0+st+.012);g.gain.exponentialRampToValueAtTime(.0001,t0+st+len);o.connect(g);g.connect(a.destination);o.start(t0+st);o.stop(t0+st+len+.05)};
+ if(kind==='in'){note(660,0,.09,.12,'sine',990);return}
+ if(kind==='out'){note(420,0,.12,.08,'sine',1300);return}
+ const n=name||S.nSound;
+ if(n==='custom'){const b=await loadTone();if(b){const s=a.createBufferSource();s.buffer=b;s.connect(a.destination);s.start()}return}
+ if(n==='dingdong'){note(1318.5,0,.45);note(1046.5,.17,.8)}
+ else if(n==='rise'){note(784,0,.22);note(988,.11,.22);note(1175,.22,.6)}
+ else if(n==='drop'){note(1400,0,.18,.25,'sine',520);note(900,.12,.2,.12,'sine',1500)}
+ else if(n==='bell'){note(1568,0,1.3,.18);note(3136,0,.5,.05);note(2349,.0,.8,.04)}
+ else if(n==='tap'){note(1760,0,.14,.2,'triangle');note(2637,.07,.16,.12,'triangle')}
+}
+function startAuto(){S.chats.forEach((c,ci)=>{const R=RT[ci];if(!R||R.run)return;const i=c.msgs.findIndex((m,k)=>!m.pre&&!R.rev.has(k));if(i>=0&&['auto','at'].includes(trigOf(c.msgs[i])))step(ci)})}
 function pushMine(x){
  if(cur<0)return;const ci=cur,R=RT[ci];
  Object.assign(x,{me:true,from:'me',time:now(),st:'sent',key:'l'+(++LK)});
- R.log.push(x);renderMsgs();
+ R.log.push(x);renderMsgs();if(S.nSent)sfx('out');
  setTimeout(()=>{if(x.st==='sent')x.st='delivered';if(cur===ci)renderMsgs()},700);
- R.trig=true;if(!R.run)step();
+ R.trig=true;if(!R.run)step(ci);
 }
-function grow(){const t=$('inp');t.style.height='36px';t.style.height=Math.min(120,t.scrollHeight+2)+'px';
+function grow(){const t=$('inp');t.style.height='44px';t.style.height=Math.min(132,Math.max(44,t.scrollHeight))+'px';
  const on=!!t.value.trim();$('snd').classList.toggle('on',on);$('mic').classList.toggle('off',on);$('camBtn').classList.toggle('off',on)}
 function sendText(){const t=$('inp'),txt=t.value.trim();if(!txt)return;t.value='';grow();pushMine({kind:'text',text:txt})}
 function open(ci){
- cur=ci;RT[ci].read=true;const c=S.chats[ci];
+ cur=ci;RT[ci].read=true;RT[ci].extra=0;const c=S.chats[ci];
  $('cav').innerHTML=avTxt(c);$('cav').setAttribute('style',avStyle(c));$('cname').textContent=c.name;
- baseSub();typing=null;$('inp').value='';grow();
- renderList();renderMsgs();$('chat').classList.remove('hide-r');syncTop();RT[ci].run=false;step();
+ if(RT[ci].typing){const n=c.msgs.find((m,k)=>!m.pre&&!RT[ci].rev.has(k));sub(c.type==='group'&&n?n.from+' 正在输入…':'正在输入…',1)}else baseSub();
+ $('inp').value='';grow();
+ renderList();renderMsgs();$('chat').classList.remove('hide-r');syncTop();if(!RT[ci].run)step(ci);
 }
-function close(){$('inp').blur();closePanel();if(rec)stopRec(false);stopPlay();clearT();typing=null;if(cur>=0)RT[cur].run=false;cur=-1;$('chat').classList.add('hide-r');renderList();syncTop()}
-function resetChat(){const ci=cur;clearT();stopPlay();RT[ci]=fresh();open(ci);toast('已重置此会话')}
+function close(){$('inp').blur();closePanel();if(rec)stopRec(false);stopPlay();cur=-1;$('chat').classList.add('hide-r');renderList();syncTop()}
+function resetChat(){const ci=cur;clearT(ci);stopPlay();RT[ci]=fresh();open(ci);toast('已重置此会话')}
+function resetAll(){clearT();stopPlay();RT=S.chats.map(fresh);renderList();startAuto();toast('已重置全部会话')}
 
 /* 语音播放 */
 let play=null;
@@ -576,6 +636,10 @@ $('msgs').addEventListener('click',e=>{
  const p=e.target.closest('[data-play]');if(p){togglePlay(p.dataset.play);return}
  const v=e.target.closest('[data-v]');if(v){const m=KM[v.dataset.v];if(!m||!m.src)return;$('vwm').innerHTML=m.kind==='video'?`<video src="${esc(m.src)}" controls autoplay playsinline></video>`:`<img src="${esc(m.src)}" alt="">`;$('vw').classList.add('on');return}
  const o=e.target.closest('.po');if(o){o.parentNode.querySelectorAll('.po').forEach(x=>x.classList.toggle('on',x===o))}});
+let lp2;const lt=$('ltitle');
+lt.addEventListener('touchstart',()=>{lp2=setTimeout(resetAll,900)},{passive:true});
+lt.addEventListener('mousedown',()=>{lp2=setTimeout(resetAll,900)});
+['touchend','touchmove','mouseup','mouseleave'].forEach(ev=>lt.addEventListener(ev,()=>clearTimeout(lp2)));
 let lp;const cinfo=$('cinfo');
 cinfo.addEventListener('touchstart',()=>{lp=setTimeout(resetChat,800)},{passive:true});
 cinfo.addEventListener('mousedown',()=>{lp=setTimeout(resetChat,800)});
@@ -604,37 +668,49 @@ const FAKE={'隐私':{l:['最后上线时间和在线状态','个人头像','关
  '帮助':{l:['帮助中心','联系我们','条款与隐私政策','应用信息']},'邀请好友':{l:['通过链接邀请','从通讯录邀请']},
  '安全通知':{t:['显示安全通知']},'两步验证':{e:'开启后，更换手机登录时需要输入六位数密码。'},'邮箱地址':{e:'添加邮箱地址，用于找回账号。'},'更换号码':{e:'更换号码会迁移你的账号信息、群组和设置。'},'申请账号信息':{l:['申请报告']},'删除我的账号':{e:'删除账号将无法恢复。'}};
 let stack=[];
-const TITLES={profile:'个人资料',account:'账号',chatset:'聊天',convs:'联系人与群组',pace:'消息回复节奏',backup:'备份与恢复'};
+const TITLES={notif:'通知',profile:'个人资料',account:'账号',chatset:'聊天',convs:'联系人与群组',pace:'消息回复节奏',backup:'备份与恢复'};
 const title=p=>p.startsWith('conv:')?(S.chats[+p.slice(5)]?.name||''):p.startsWith('fake:')?p.slice(5):TITLES[p]||'';
 function row(icon,col,label,p){return `<div class="it lk" data-a="go" data-p="${esc(p)}"><span class="ic" style="background:${col}">${svg(icon)}</span><span>${esc(label)}</span></div>`}
 function renderSetRoot(){
  const m=meAv();
  $('setRoot').innerHTML=`<div class="grp"><div class="pc" data-a="go" data-p="profile"><div class="av" style="${avStyle(m)}">${avTxt(m)}</div><div><b>${esc(S.myName)}</b><small>${esc(S.myAbout)}</small></div><span style="color:#c4c4c7;font-size:24px">›</span></div></div>
  <div class="grp">${row('key','#8e8e93','账号','account')}${row('lock','#1aa7b8','隐私','fake:隐私')}${row('star','#e0a800','收藏','fake:收藏')}</div>
- <div class="grp">${row('chat','#22b07d','聊天','chatset')}${row('bell','#e5484d','通知','fake:通知')}${row('data','#2fb35a','存储与数据','fake:存储与数据')}</div>
+ <div class="grp">${row('chat','#22b07d','聊天','chatset')}${row('bell','#e5484d','通知','notif')}${row('data','#2fb35a','存储与数据','fake:存储与数据')}</div>
  <div class="grp">${row('help','#1b8cf2','帮助','fake:帮助')}${row('heart','#ff5c8a','邀请好友','fake:邀请好友')}</div>`}
 function push(p){stack.push(p);subRender(true);$('sub').classList.remove('hide-r');syncTop()}
 function pop(){stack.pop();if(stack.length){subRender(true);return}$('sub').classList.add('hide-r');syncTop();
- if(dirty){dirty=false;stopPlay();clearT();RT=S.chats.map(fresh)}theme();renderList();renderSetRoot();renderOther()}
+ if(dirty){dirty=false;stopPlay();clearT();RT=S.chats.map(fresh);startAuto()}theme();renderList();renderSetRoot();renderOther()}
 const sname=(c,v)=>v==='me'?'我（右侧）':v==='sys'?'系统提示（居中）':v==='them'?c.name+'（左侧）':v;
 const people=c=>c.type==='group'?(c.members||[]).map(x=>x.name):['them'];
 function opts(c,list,val){if(!list.includes(val))list=list.concat([val]);return list.map(v=>`<option value="${esc(v)}"${v===val?' selected':''}>${esc(sname(c,v))}</option>`).join('')}
 function msgEd(c,ci,m,i,rep,k){
  const at=`data-c="${ci}" data-m="${i}"`,kind=m.kind||'text';
- const top=rep?`<select ${at} data-f="from">${opts(c,[...people(c),'sys'],m.from)}</select><select ${at} data-f="wait" data-b="1"><option value="1"${m.wait?' selected':''}>等我发一条消息后</option><option value="0"${m.wait?'':' selected'}>紧接上一条</option></select>`
-  :`<select ${at} data-f="from" data-r="1">${opts(c,['me',...people(c),'sys'],m.from)}</select>${m.from==='sys'?'<span></span>':`<input ${at} data-f="time" value="${esc(m.time)}" placeholder="时间，留空=当前">`}`;
- const ks=m.from==='sys'?'':`<select style="width:auto" ${at} data-f="kind" data-r="1"><option value="text"${kind==='text'?' selected':''}>文字</option><option value="image"${kind==='image'?' selected':''}>图片</option><option value="voice"${kind==='voice'?' selected':''}>语音</option></select>`;
+ const top=rep?`<select ${at} data-f="from">${opts(c,[...people(c),'sys'],m.from)}</select><select ${at} data-f="trig" data-r="1">${[['wait','等我发一条消息后'],['next','紧接上一条'],['auto','自动发来（不用打开会话）'],['at','定时发来（到点送达）']].map(([v,l])=>`<option value="${v}"${trigOf(m)===v?' selected':''}>${l}</option>`).join('')}</select>`
+  :`<select ${at} data-f="from" data-r="1">${opts(c,['me',...people(c),'sys'],m.from)}</select>${m.from==='sys'?'<span></span>':`<div style="display:flex;gap:6px"><select style="flex:1.2" ${at} data-f="tmode" data-r="1"><option value="ago"${m.tmode!=='fixed'?' selected':''}>几分钟前</option><option value="fixed"${m.tmode==='fixed'?' selected':''}>指定时间</option></select>${m.tmode==='fixed'?`<input style="flex:1" type="time" ${at} data-f="time" value="${esc(m.time||'')}">`:`<input style="flex:1" type="number" inputmode="numeric" min="0" ${at} data-n="1" data-f="ago" value="${+m.ago||0}">`}</div>`}`;
+ const ks=m.from==='sys'?'':`<div class="seg">${[['text','文字'],['image','图片'],['voice','语音']].map(([k,l])=>`<button class="${kind===k?'on':''}" data-a="kind" data-k="${k}" ${at}>${l}</button>`).join('')}</div>`;
  let body='';
- if(kind==='image')body=`<div class="bar">${MEDIA[m.media]?`<img class="thumb" src="${MEDIA[m.media]}" alt="">`:''}<label class="btn">${m.media?'更换图片':'上传图片'}<input type="file" accept="image/*" data-mimg="1" ${at}></label></div><textarea ${at} data-f="text" placeholder="图片说明（可选）">${esc(m.text)}</textarea>`;
+ if(kind==='image')body=`<div class="bar">${MEDIA[m.media]?`<img class="thumb" src="${MEDIA[m.media]}" alt="">`:''}<label class="btn p">${m.media?'更换图片':'从相册选择图片'}<input type="file" accept="image/*" data-mimg="1" ${at}></label></div><textarea ${at} data-f="text" placeholder="图片说明（可选）">${esc(m.text)}</textarea>`;
  else if(kind==='voice')body=`<div class="bar"><span>时长（秒）</span><input style="width:90px" type="number" inputmode="numeric" min="1" ${at} data-n="1" data-f="dur" value="${+m.dur||5}"><label class="btn">${m.audio?'更换音频':'上传音频（可选）'}<input type="file" accept="audio/*" data-maud="1" ${at}></label>${m.audio?`<button class="btn d" data-a="clraud" ${at}>移除音频</button>`:''}</div><div class="sn" style="margin:0">${m.audio?'已上传音频，点击播放会出声。':'没有音频时，点播放只有波形动画，没有声音。'}</div>`;
  else body=`<textarea ${at} data-f="text" placeholder="${rep?`第 ${k+1} 条回复内容`:'消息内容'}">${esc(m.text)}</textarea>`;
- return `<div class="m"><div class="mr">${top}</div>${body}<div class="bar">${ks}
+ return `<div class="m"><div class="mr">${top}</div>${ks}${body}<div class="bar">
   ${!rep&&m.from==='me'?`<select style="width:auto" ${at} data-f="st"><option value="read"${(m.st||'read')==='read'?' selected':''}>已读</option><option value="delivered"${m.st==='delivered'?' selected':''}>已送达</option><option value="sent"${m.st==='sent'?' selected':''}>已发送</option></select>`:''}
-  ${rep?`<input style="width:130px" type="number" inputmode="decimal" step="0.5" min="0" ${at} data-f="delay" value="${esc(m.delay)}" placeholder="等待${esc(S.delay)}秒">`:''}
+  ${rep?(trigOf(m)==='at'?`<span>送达时间</span><input style="width:120px" type="time" ${at} data-f="at" value="${esc(m.at||'')}">`:`<input style="width:130px" type="number" inputmode="decimal" step="0.5" min="0" ${at} data-f="delay" value="${esc(m.delay)}" placeholder="等待${esc(S.delay)}秒">`):''}
   <button class="btn" data-a="up" ${at}>↑</button><button class="btn" data-a="dn" ${at}>↓</button><button class="btn d" data-a="delm" ${at}>删除</button></div></div>`}
 function pageHTML(p){
  if(p==='profile'){const m=meAv();return `<div class="grp"><div class="big"><div class="av" style="${avStyle(m)}">${avTxt(m)}</div><div class="bar"><label class="btn p">更换头像<input type="file" accept="image/*" data-img="my"></label>${S.myImg?'<button class="btn d" data-a="clrmy">移除</button>':''}</div></div></div>
   <div class="grp"><div class="it"><span>名字</span><input data-f="myName" value="${esc(S.myName)}"></div><div class="it"><span>关于</span><input data-f="myAbout" value="${esc(S.myAbout)}"></div><div class="it"><span>电话号码</span><input data-f="myPhone" value="${esc(S.myPhone)}"></div></div>`}
+ if(p==='notif')return `<div class="st">新消息通知</div><div class="grp">
+  <div class="it"><span>显示消息弹框</span><input type="checkbox" class="sw" data-f="nBanner"${S.nBanner?' checked':''}></div>
+  <div class="it"><span>提示音</span><select data-f="nSound" data-r="1">${Object.entries(TONES).map(([k,v])=>`<option value="${k}"${S.nSound===k?' selected':''}>${v}</option>`).join('')}</select></div>
+  <div class="bar"><button class="btn" data-a="tt">试听提示音</button><button class="btn" data-a="tnb">预览弹框</button></div></div>
+  <div class="st">自定义提示音</div><div class="grp"><div class="bar"><label class="btn p">${MEDIA.tone?'更换音频':'上传音频'}<input type="file" accept="audio/*" data-tone="1"></label>${MEDIA.tone?'<button class="btn d" data-a="clrtone">移除</button>':''}</div>
+  <p class="sn" style="margin:0 0 10px">${MEDIA.tone?'已上传。把上面的提示音选成“自定义”即可使用。':'可上传 mp3、m4a、wav 等音频，建议 1～2 秒。'}</p></div>
+  <div class="st">聊天中</div><div class="grp">
+  <div class="it"><span>收到消息的声音</span><input type="checkbox" class="sw" data-f="nInChat"${S.nInChat?' checked':''}></div>
+  <div class="it"><span>发送消息的声音</span><input type="checkbox" class="sw" data-f="nSent"${S.nSent?' checked':''}></div></div>
+  <div class="st">其他</div><div class="grp">
+  <div class="it"><span>静音模式下也播放声音</span><input type="checkbox" class="sw" data-f="nSilent"${S.nSilent?' checked':''}></div></div>
+  <div class="sn">人在会话列表、设置页或别的会话里时，新消息会从屏幕顶部弹出通知并响提示音；人在这个会话里时，只响一声轻的收到声。<br>网页 App 无法调用 iPhone 系统自带的提示音，想用同款声音的话，可以把它录下来或找到音频文件，在上面上传。<br>首次打开 App 后要先点一下屏幕，声音才能播放（iPhone 的限制）。</div>`;
  if(p==='account')return `<div class="grp">${['安全通知','两步验证','邮箱地址','更换号码'].map(x=>`<div class="it lk" data-a="go" data-p="fake:${x}"><span>${x}</span></div>`).join('')}</div>
   <div class="grp"><div class="it lk" data-a="go" data-p="convs"><span>联系人与群组</span></div><div class="it lk" data-a="go" data-p="pace"><span>消息回复节奏</span></div><div class="it lk" data-a="go" data-p="backup"><span>备份与恢复</span></div></div>
   <div class="grp"><div class="it lk" data-a="go" data-p="fake:申请账号信息"><span>申请账号信息</span></div><div class="it lk red" data-a="go" data-p="fake:删除我的账号"><span>删除我的账号</span></div></div>`;
@@ -677,13 +753,13 @@ function pageHTML(p){
   <div class="it"><span>顶部状态</span><input data-c="${ci}" data-f="status" value="${esc(c.status)}" placeholder="${c.type==='group'?'留空=成员名单':'如：在线'}"></div>
   <div class="it"><span>列表未读数</span><input type="number" inputmode="numeric" data-n="1" data-c="${ci}" data-f="unread" value="${+c.unread||0}"></div>
   ${c.type==='group'?`<div style="padding:8px 0"><div class="sn" style="margin:0 0 6px">群成员（每行一个：名字 空格 颜色，颜色可省略）</div><textarea class="ta" data-c="${ci}" data-f="members" data-r="1">${esc((c.members||[]).map(x=>x.name+' '+x.color).join('\n'))}</textarea></div>`:''}</div>
- <div class="st">聊天记录（打开会话时已在屏幕上）</div>
+ <div class="st">聊天记录（打开会话时已在屏幕上）</div><div class="sn" style="margin:-2px 4px 6px">时间选“几分钟前”会按打开 App 的真实时间自动换算；选“指定时间”可用时间选择器设定。</div>
  <div class="grp">${hist.map(([m,i])=>msgEd(c,ci,m,i,false)).join('')||'<p class="sn">还没有记录。</p>'}
-  <div class="bar"><button class="btn p" data-a="addh" data-c="${ci}">＋ 添加记录</button></div></div>
+  <div class="addrow"><button class="btn p" data-a="addh" data-k="text" data-c="${ci}">＋ 文字</button><button class="btn p" data-a="addh" data-k="image" data-c="${ci}">＋ 图片</button><button class="btn p" data-a="addh" data-k="voice" data-c="${ci}">＋ 语音</button></div></div>
  <div class="st">对方回复（拍摄时按顺序出现）</div>
  <div class="grp">${rep.map(([m,i],k)=>msgEd(c,ci,m,i,true,k)).join('')||'<p class="sn">还没有回复。</p>'}
-  <div class="bar"><button class="btn p" data-a="addr" data-c="${ci}">＋ 添加回复</button></div></div>
- <div class="sn">回复里的数字框是这条的等待秒数，留空用“消息回复节奏”里的默认值。</div>
+  <div class="addrow"><button class="btn p" data-a="addr" data-k="text" data-c="${ci}">＋ 文字</button><button class="btn p" data-a="addr" data-k="image" data-c="${ci}">＋ 图片</button><button class="btn p" data-a="addr" data-k="voice" data-c="${ci}">＋ 语音</button></div></div>
+ <div class="sn">回复里的数字框是这条的等待秒数，留空用“消息回复节奏”里的默认值。<br>“定时发来”：到了现实中的这个时刻自动送达，不用打开会话（时刻已过则立即送达）。<br>“自动发来”：App 打开（或重置）后，按等待秒数自动发来，不用打开这个会话；人在列表或别的页面时会弹出通知、响提示音。适合拍“收到消息”的镜头。<br>重拍时：长按会话列表的大标题“聊天”，全部会话会一起重置。</div>
  <div class="grp"><div class="bar"><button class="btn" data-a="cup" data-c="${ci}">在列表中上移</button><button class="btn d" data-a="delc" data-c="${ci}">删除此会话</button></div></div>`;
 }
 let showJson=false;
@@ -694,7 +770,8 @@ async function upd(e){
  const t=e.target;
  if(t.type==='file'){if(e.type!=='change'||!t.files[0])return;const f=t.files[0];dirty=true;
   try{
-   if(t.dataset.maud){const m=S.chats[+t.dataset.c].msgs[+t.dataset.m];mDel(m.audio);m.audio=uid();mPut(m.audio,f);
+   if(t.dataset.tone){mDel('tone');TONEBUF=null;mPut('tone',f);S.nSound='custom';save();sfx('notify','custom')}
+   else if(t.dataset.maud){const m=S.chats[+t.dataset.c].msgs[+t.dataset.m];mDel(m.audio);m.audio=uid();mPut(m.audio,f);
     const a=new Audio(MEDIA[m.audio]);a.addEventListener('loadedmetadata',()=>{if(isFinite(a.duration)){m.dur=Math.max(1,Math.round(a.duration));save();subRender()}})}
    else if(t.dataset.mimg){const m=S.chats[+t.dataset.c].msgs[+t.dataset.m];mDel(m.media);m.media=uid();mPut(m.media,await img(f,'photo'))}
    else{const d=await img(f,t.dataset.img==='bg'?'bg':'av');
@@ -717,6 +794,7 @@ async function upd(e){
  if(f==='type'){if(v==='group'&&!(o.members&&o.members.length))o.members=[{name:'成员A',color:PAL[0]},{name:'成员B',color:PAL[1]}];
   o.msgs.forEach(x=>{if(v==='group'&&x.from==='them')x.from=o.members[0].name;if(v==='single'&&x.from!=='me'&&x.from!=='sys')x.from='them'})}
  if(f==='kind'&&v==='voice'&&!o.dur)o.dur=5;
+ if(f==='trig'){o.wait=v==='wait';if(v==='at'&&!o.at){const t=new Date(Date.now()+5*60000);o.at=clock(t)}}
  if(f==='from'&&v==='sys')o.kind='text';
  save();theme();
  if(t.dataset.r&&e.type==='change')subRender();
@@ -726,12 +804,17 @@ function onClick(e){
  if(a==='go'){push(b.dataset.p);return}
  if(a==='pop'){pop();return}
  const c=+b.dataset.c,m=+b.dataset.m,ch=S.chats[c];dirty=true;
- if(a==='addh'){const last=ch.msgs.map(x=>!!x.pre).lastIndexOf(true);ch.msgs.splice(last+1,0,{from:people(ch)[0],kind:'text',text:'',time:'',pre:true})}
- if(a==='addr')ch.msgs.push({from:people(ch)[0],kind:'text',text:'',pre:false,wait:true,delay:''});
+ const nk=b.dataset.k||'text';
+ if(a==='addh'){const last=ch.msgs.map(x=>!!x.pre).lastIndexOf(true);ch.msgs.splice(last+1,0,{from:people(ch)[0],kind:nk,text:'',time:'',tmode:'ago',ago:0,pre:true,dur:nk==='voice'?5:undefined})}
+ if(a==='addr')ch.msgs.push({from:people(ch)[0],kind:nk,text:'',pre:false,wait:true,trig:'wait',delay:'',dur:nk==='voice'?5:undefined});
+ if(a==='kind'){const x=ch.msgs[m];x.kind=nk;if(nk==='voice'&&!x.dur)x.dur=5}
  if(a==='delm'){const x=ch.msgs[m];mDel(x.media);mDel(x.audio);ch.msgs.splice(m,1)}
  if(a==='up'||a==='dn'){const same=ch.msgs.map((x,k)=>[x,k]).filter(([x])=>!!x.pre===!!ch.msgs[m].pre).map(([,k])=>k);const p=same.indexOf(m),q=same[a==='up'?p-1:p+1];
   if(q!=null){const t=ch.msgs[m];ch.msgs[m]=ch.msgs[q];ch.msgs[q]=t}}
  if(a==='clraud'){const x=ch.msgs[m];mDel(x.audio);x.audio=''}
+ if(a==='tt'){sfx('notify');dirty=false;return}
+ if(a==='tnb'){const ci=S.chats.length>1?1:0,c=S.chats[ci];if(c)notify(ci,{from:people(c)[0],kind:'text',text:'这是一条预览消息'});dirty=false;return}
+ if(a==='clrtone'){mDel('tone');TONEBUF=null;if(S.nSound==='custom')S.nSound='dingdong'}
  if(a==='clrav')ch.img='';
  if(a==='clrbg')S.bgImg='';
  if(a==='clrmy')S.myImg='';
@@ -749,7 +832,7 @@ $('setRoot').addEventListener('click',onClick);
 
 theme();renderList();renderOther();
 try{if("serviceWorker"in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js")}catch(e){}
-idbOpen().then(idbLoad).then(()=>{renderList()});
+idbOpen().then(idbLoad).then(()=>{renderList();startAuto()});
 }
 </script>
 </body>
