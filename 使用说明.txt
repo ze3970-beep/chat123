@@ -1,0 +1,35 @@
+聊天道具 —— 放到 GitHub Pages，得到自己的链接（免费）
+（括号里是网页上实际显示的英文）
+
+一、注册 / 登录
+1. 打开 github.com，右上角点 "Sign up"（注册）或 "Sign in"（登录）。
+   注册时依次填：邮箱（Enter your email）、密码（Create a password）、用户名（Enter a username，只能用英文字母和数字，以后链接里会用到），
+   然后按提示做一个小验证，去邮箱收验证码填进去。
+
+二、新建仓库（相当于一个放文件的文件夹）
+2. 登录后，点右上角的 "+" 号 → "New repository"（新建仓库）。
+3. "Repository name"（仓库名）填：chat
+4. 下面选 "Public"（公开）。其他选项都不用动。
+5. 拉到最下面，点绿色按钮 "Create repository"（创建仓库）。
+
+三、上传文件
+6. 新页面中间有一行小字，点里面的蓝色链接 "uploading an existing file"（上传已有文件）。
+7. 把解压后文件夹里的这 6 个文件一起拖进页面中间的框里：
+   index.html、manifest.json、sw.js、icon-180.png、icon-192.png、icon-512.png
+   （“使用说明.txt”不用传）
+8. 等文件都显示出来，拉到下面点绿色按钮 "Commit changes"（提交更改，相当于“保存”）。
+
+四、打开网页功能
+9. 点仓库页面上方的 "Settings"（设置，齿轮图标）。
+10. 左边菜单找到 "Pages"，点进去。
+11. "Source"（来源）下拉框选 "Deploy from a branch"（从分支发布）。
+12. "Branch"（分支）下面：第一个下拉选 "main"，第二个保持 "/ (root)"，点 "Save"（保存）。
+13. 等 1～2 分钟，刷新这个页面，上方会出现 "Your site is live at …"（你的网站已上线），
+    后面就是你的链接：https://你的用户名.github.io/chat/
+
+五、装到 iPhone
+14. 用 Safari 打开这个链接 → 点底部“分享”按钮 → “添加到主屏幕” → “添加”。
+15. 以后从桌面的“聊天”图标打开：全屏、没有浏览器框，第一次打开后断网也能用。
+
+以后更新 App：进仓库，点 "Add file" → "Upload files"，把新的 index.html 拖进去，点 "Commit changes" 覆盖即可。
+对话内容只存在手机里，不会上传到 GitHub。
